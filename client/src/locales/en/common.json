@@ -164,16 +164,25 @@
     }
   },
   "monthlyReport": {
-    "title": "{{month}} How did it go?",
+    "title": "{{month}} — how did it go?",
+    "netForMonth": "Net for the month",
     "income": "Income",
     "expenses": "Expenses",
-    "net": "Net",
-    "txCount": "{{count}} transactions",
-    "savingsRate": "Saved {{rate}}% of income",
-    "deficit": "Over budget",
-    "expensesByCategory": "Expenses by category",
-    "noBudget": "No budget",
-    "overBudget": "Over!",
+    "txCount_one": "{{count}} transaction",
+    "txCount_other": "{{count}} transactions",
+    "status": {
+      "deficit": "Deficit",
+      "saved": "Saved {{rate}}%",
+      "balanced": "Break-even"
+    },
+    "hint": {
+      "deficit": "You spent more than you earned this month",
+      "saved": "You earned more than you spent this month",
+      "balanced": "Income and expenses were equal this month",
+      "empty": "No activity recorded this month"
+    },
+    "whereDidItGo": "Where did the money go",
+    "overBudget": "{{over}} over the {{budget}} budget",
     "viewTransactions": "View {{month}} transactions"
   },
   "errorBoundary": {

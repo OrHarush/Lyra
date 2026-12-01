@@ -164,16 +164,25 @@
     }
   },
   "monthlyReport": {
-    "title": "{{month}} איך הלך?",
+    "title": "{{month}} — איך הלך?",
+    "netForMonth": "נטו החודש",
     "income": "הכנסות",
     "expenses": "הוצאות",
-    "net": "נטו",
-    "txCount": "{{count}} עסקאות",
-    "savingsRate": "חסכת {{rate}}% מההכנסה",
-    "deficit": "חריגה מהתקציב",
-    "expensesByCategory": "הוצאה לפי קטגוריה",
-    "noBudget": "ללא תקציב",
-    "overBudget": "!חריגה",
+    "txCount_one": "עסקה {{count}}",
+    "txCount_other": "{{count}} עסקאות",
+    "status": {
+      "deficit": "גירעון",
+      "saved": "חיסכון {{rate}}%",
+      "balanced": "מאוזן"
+    },
+    "hint": {
+      "deficit": "הוצאת יותר ממה שנכנס החודש",
+      "saved": "נכנס יותר ממה שהוצאת החודש",
+      "balanced": "ההכנסות וההוצאות היו שוות החודש",
+      "empty": "לא נרשמה פעילות החודש"
+    },
+    "whereDidItGo": "לאן הלך הכסף",
+    "overBudget": "חריגה של {{over}} מתקציב {{budget}}",
     "viewTransactions": "צפה בעסקאות {{month}}"
   },
   "errorBoundary": {
