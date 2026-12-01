@@ -1,0 +1,31 @@
+import { ChipProps } from '@mui/material';
+
+import { AnalyticsEventType } from '@/types/Admin';
+
+export const EVENT_BADGE_COLOR: Record<AnalyticsEventType, ChipProps['color']> = {
+  transaction_created:    'success',
+  transaction_updated:    'primary',
+  transaction_deleted:    'error',
+  recurring_created:      'info',
+  csv_imported:           'warning',
+  category_created:       'secondary',
+  onboarding_completed:   'primary',
+  accepted_terms:         'info',
+  goal_created:           'success',
+  budget_created:         'success',
+  account_created:        'success',
+  payment_method_created: 'success',
+  share_clicked:          'primary',
+  user_created:           'info',
+  user_deleted:           'error',
+  pwa_installed:          'info',
+  workspace_created:      'secondary',
+  invitation_sent:        'info',
+  invitation_accepted:    'success',
+  invitation_declined:    'error',
+  invitation_revoked:     'warning',
+  workspace_left:         'warning',
+  workspace_deleted:      'error',
+  member_removed:         'error',
+  workspace_switched:     'primary',
+};

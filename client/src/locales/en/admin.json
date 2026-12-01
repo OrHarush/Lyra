@@ -66,6 +66,8 @@
   "recent": {
     "title": "Recent activity",
     "empty": "No recent activity",
+    "actionCount": "{{count}} actions",
+    "showMore": "Show more ({{count}})",
     "event": {
       "transaction_created": "transaction",
       "transaction_updated": "tx edited",

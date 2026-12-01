@@ -66,6 +66,8 @@
   "recent": {
     "title": "פעילות אחרונה",
     "empty": "אין פעילות אחרונה",
+    "actionCount": "{{count}} פעולות",
+    "showMore": "הצג עוד ({{count}})",
     "event": {
       "transaction_created": "תנועה",
       "transaction_updated": "עריכת תנועה",
