@@ -37,6 +37,7 @@
     "transferSameAccount": "From and to accounts must be different",
     "transferRequiresAccounts": "Transfer requires both accounts",
     "categoryRequired": "Category is required",
+    "selectCategory": "Choose a category",
     "accountRequired": "Account is required",
     "accountNumberInvalid": "Account number must be digits only",
     "accountNumberTooLong": "Account number must be at most 20 digits",

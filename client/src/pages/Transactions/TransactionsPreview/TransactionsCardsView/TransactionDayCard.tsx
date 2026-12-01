@@ -13,7 +13,7 @@ interface TransactionDayCardProps {
 const TransactionDayCard = ({ group, columns }: TransactionDayCardProps) => (
   <Column sx={{ flexShrink: 0 }}>
     <Column sx={{ px: 1, pt: 1.5, pb: 0.75 }}>
-      <DayHeaderContent group={group} />
+      <DayHeaderContent group={group} isTotalHiddenForSingleTransaction />
     </Column>
     <Column sx={getDayCardStyle()}>
       {group.transactions.map(tx => (

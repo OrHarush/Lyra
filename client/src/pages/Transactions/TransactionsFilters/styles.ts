@@ -1,4 +1,4 @@
-import { SxProps, Theme } from '@mui/material';
+import { alpha, SxProps, Theme } from '@mui/material';
 
 export const TOOLBAR_CONTROL_HEIGHT = 48;
 
@@ -12,7 +12,19 @@ export const getFiltersButtonStyle = (isIconOnly: boolean): SxProps<Theme> => ({
   flexShrink: 0,
 });
 
-export const getSearchInputStyle = (): SxProps<Theme> => ({
+export const getDetailsToggleStyle = (isActive: boolean): SxProps<Theme> => theme => ({
+  height: TOOLBAR_CONTROL_HEIGHT,
+  minWidth: TOOLBAR_CONTROL_HEIGHT,
+  px: 0,
+  borderRadius: '12px',
+  flexShrink: 0,
+  border: '1px solid',
+  borderColor: isActive ? 'primary.main' : 'divider',
+  color: isActive ? 'primary.main' : 'text.secondary',
+  backgroundColor: isActive ? alpha(theme.palette.primary.main, 0.12) : 'transparent',
+});
+
+export const getSearchInputStyle =(): SxProps<Theme> => ({
   '& .MuiOutlinedInput-root': { height: TOOLBAR_CONTROL_HEIGHT, borderRadius: '12px' },
 });
 

@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 
 import FormDialog from '@/components/dialogs/FormDialog';
 import { BaseDialogProps } from '@/components/dialogs/LyraDialog';
-import { useCreateBudget, useCreateBudgetBulk } from '@/hooks/entities/useBudgetMutations';
-import { useCategories } from '@/hooks/entities/useCategories';
+import { useCreateBudgetForMonths } from '@/hooks/entities/useBudgetMutations';
 import BudgetForm from '@/pages/Budgets/components/BudgetForm';
+import { useSelectedBudgetMonths } from '@/pages/Budgets/components/useSelectedBudgetMonths';
 import { useSnackbar } from '@/providers/SnackbarProvider';
 
 interface CreateBudgetDialogProps extends BaseDialogProps {
@@ -19,41 +19,29 @@ interface CreateBudgetDialogProps extends BaseDialogProps {
 const CreateBudgetDialog = ({ isOpen, closeDialog, year, month }: CreateBudgetDialogProps) => {
   const { t } = useTranslation('budgets');
   const { alertSuccess, alertError } = useSnackbar();
-  const { categories } = useCategories();
-  const createBudget = useCreateBudget();
-  const createBudgetForRestOfYear = useCreateBudgetBulk();
+  const createBudgetForMonths = useCreateBudgetForMonths();
+  const currentMonth = month + 1;
 
   const methods = useForm<BudgetFormValues>({
     resolver: zodResolver(BudgetFormSchema),
+    defaultValues: { category: '', monthsMode: 'currentMonth', customMonths: [] },
     mode: 'all',
   });
+  const selectedMonths = useSelectedBudgetMonths(methods.control, currentMonth);
 
-  const createNewBudget = async (data: BudgetFormValues) => {
-    const category = categories.find(c => c._id === data.category);
-
-    if (!category) {
-      return;
-    }
-
+  const createNewBudgets = async (data: BudgetFormValues) => {
     try {
-      if (data.applyToRestOfYear) {
-        await createBudgetForRestOfYear.mutateAsync({
-          categoryId: category._id,
-          year,
-          startMonth: month + 1,
-          endMonth: 12,
-          limit: data.limit,
-        });
-        alertSuccess(t('messages.budgetSetForYear'));
-      } else {
-        await createBudget.mutateAsync({
-          categoryId: category._id,
-          year,
-          month: month + 1,
-          limit: data.limit,
-        });
-        alertSuccess(t('messages.budgetCreated'));
-      }
+      await createBudgetForMonths.mutateAsync({
+        categoryId: data.category,
+        year,
+        months: selectedMonths,
+        limit: data.limit,
+      });
+      alertSuccess(
+        selectedMonths.length > 1
+          ? t('messages.budgetSetForMonths', { number: selectedMonths.length })
+          : t('messages.budgetCreated')
+      );
     } catch {
       alertError(t('messages.budgetSaveFailed'));
     }
@@ -65,9 +53,15 @@ const CreateBudgetDialog = ({ isOpen, closeDialog, year, month }: CreateBudgetDi
         isOpen={isOpen}
         closeDialog={closeDialog}
         title={t('createBudget')}
-        onSubmit={createNewBudget}
+        onSubmit={createNewBudgets}
+        submitLabel={
+          selectedMonths.length > 1
+            ? t('months.saveForMonths', { number: selectedMonths.length })
+            : undefined
+        }
+        isSubmitDisabled={selectedMonths.length === 0}
       >
-        <BudgetForm showCategorySelect />
+        <BudgetForm showCategorySelect monthsTarget={{ year, currentMonth }} />
       </FormDialog>
     </FormProvider>
   );

@@ -11,7 +11,7 @@
     "budgetsLoadError": "Failed to load budgets",
     "budgetUpdated": "Budget updated successfully",
     "budgetCreated": "Budget created successfully",
-    "budgetSetForYear": "Budget set for the rest of the year",
+    "budgetSetForMonths": "Budget set for {{number}} months",
     "budgetSaveFailed": "Failed to save budget",
     "budgetDeleted": "Budget deleted successfully",
     "budgetDeleteFailed": "Failed to delete budget"
@@ -32,10 +32,20 @@
     "categoryLabel": "Category",
     "limitLabel": "Monthly Budget Limit",
     "limitHelper": "Budget for {{monthYear}}",
-    "applyToYear": "Apply this budget to the rest of the year",
     "validationError": "Please enter a valid budget limit",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "months": {
+    "question": "Which months?",
+    "currentOnly": "{{month}} only",
+    "restOfYear": "Rest of the year ({{range}})",
+    "custom": "Choose months",
+    "hasBudget": "Already has a budget",
+    "replaceWarning": "{{number}} of the selected months already have a budget, which will be replaced",
+    "selectedCount": "{{number}} months selected",
+    "perMonth": "per month",
+    "saveForMonths": "Save for {{number}} months"
   },
   "editBudget": "Edit Budget",
   "deleteBudget": "Delete Budget",

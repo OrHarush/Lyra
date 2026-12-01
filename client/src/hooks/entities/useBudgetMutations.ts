@@ -1,4 +1,9 @@
-import { CreateBudgetBulkDTO, CreateBudgetDTO, UpdateBudgetDTO } from '@lyra/shared';
+import {
+  CreateBudgetBulkDTO,
+  CreateBudgetDTO,
+  CreateBudgetForMonthsDTO,
+  UpdateBudgetDTO,
+} from '@lyra/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import axiosInstance from '@/api/axios';
@@ -46,6 +51,25 @@ export const useCreateBudgetBulk = () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.budgets(variables.year),
       });
+    },
+  });
+};
+
+export const useCreateBudgetForMonths = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: CreateBudgetForMonthsDTO) => {
+      const response = await axiosInstance.post<{ success: boolean; data: BudgetDto[] }>(
+        `${API_ROUTES.BUDGETS}/months`,
+        input
+      );
+
+      return response.data.data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.allCategoryTrends() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgets(variables.year) });
     },
   });
 };

@@ -1,6 +1,7 @@
 import {
   CreateBudgetBulkDTO,
   CreateBudgetDTO,
+  CreateBudgetForMonthsDTO,
   GetBudgetsQuery,
   UpdateBudgetDTO,
 } from '@lyra/shared';
@@ -42,7 +43,17 @@ export const createBudgetBulk = asyncHandler(async (req: Request, res: Response)
   return ApiResponse.created(res, budgets);
 });
 
-export const updateBudget = asyncHandler(async (req: Request, res: Response) => {
+export const createBudgetForMonths = asyncHandler(async (req: Request, res: Response) => {
+  const budgets = await budgetService.createForMonths(
+    req.validatedBody as CreateBudgetForMonthsDTO,
+    req.userId,
+    req.workspaceId
+  );
+
+  return ApiResponse.created(res, budgets);
+});
+
+export const updateBudget =asyncHandler(async (req: Request, res: Response) => {
   const updatedBudget = await budgetService.update(
     req.params.id as string,
     req.validatedBody as UpdateBudgetDTO,

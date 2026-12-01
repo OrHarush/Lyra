@@ -57,7 +57,48 @@ export const insert = async (data: Omit<IBudget, '_id'>) => {
 
 export const insertMany = (budgets: Omit<IBudget, '_id'>[]) => Budget.insertMany(budgets);
 
-export const updateById = async (id: string, data: Partial<IBudget>, workspaceId: string) =>
+interface BudgetMonthsUpsert {
+  workspaceId: string;
+  userId: string;
+  categoryId: string;
+  year: number;
+  months: number[];
+  limit: number;
+}
+
+export const upsertForMonths = async ({
+  workspaceId,
+  userId,
+  categoryId,
+  year,
+  months,
+  limit,
+}: BudgetMonthsUpsert) => {
+  const workspaceObjectId = new Types.ObjectId(workspaceId);
+  const categoryObjectId = new Types.ObjectId(categoryId);
+
+  await Budget.bulkWrite(
+    months.map(month => ({
+      updateOne: {
+        filter: { workspaceId: workspaceObjectId, categoryId: categoryObjectId, year, month },
+        update: { $set: { limit }, $setOnInsert: { userId: new Types.ObjectId(userId) } },
+        upsert: true,
+      },
+    }))
+  );
+
+  return Budget.find({
+    workspaceId: workspaceObjectId,
+    categoryId: categoryObjectId,
+    year,
+    month: { $in: months },
+  })
+    .sort({ month: 1 })
+    .lean<IBudget[]>()
+    .exec();
+};
+
+export const updateById =async (id: string, data: Partial<IBudget>, workspaceId: string) =>
   Budget.findOneAndUpdate(
     { _id: id, workspaceId: new Types.ObjectId(workspaceId) },
     data,

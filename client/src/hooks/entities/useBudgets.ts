@@ -3,7 +3,19 @@ import { API_ROUTES } from '@/constants/Routes';
 import { useFetch } from '@/hooks/common/useFetch';
 import { BudgetDto } from '@/types/Budget';
 
-export const useBudgets = (year: number, month: number, categoryId?: string) => {
+export const useYearBudgets = (year: number) => {
+  const query = useFetch<BudgetDto[]>({
+    url: `${API_ROUTES.BUDGETS}?year=${year}`,
+    queryKey: queryKeys.budgets(year),
+  });
+
+  return {
+    ...query,
+    budgets: query.data ?? [],
+  };
+};
+
+export const useBudgets =(year: number, month: number, categoryId?: string) => {
   const params = new URLSearchParams();
 
   if (year !== undefined) {

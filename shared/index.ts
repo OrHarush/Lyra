@@ -27,4 +27,5 @@ export * from './utils/calculators/creditPoints';
 export * from './utils/calculators/netSalary';
 export * from './utils/calculators/netSalaryForm';
 export * from './utils/calculators/rates';
+export * from './utils/budgetMonths';
 export * from './utils/money';

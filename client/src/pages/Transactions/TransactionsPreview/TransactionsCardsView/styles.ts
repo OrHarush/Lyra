@@ -28,12 +28,17 @@ export const getCardStyle = (needsReview: boolean): SxProps<Theme> => theme => (
   '.swipeable-wrapper:last-of-type &': { borderBottom: 0 },
 });
 
-// A part that does not fit wraps onto a clipped second line, so the payment method drops out first.
 export const getSecondaryLineStyle = (): SxProps<Theme> => ({
-  flexWrap: 'wrap',
-  alignContent: 'flex-start',
+  flexWrap: 'nowrap',
+  alignItems: 'center',
   columnGap: 0.5,
   height: '1.25rem',
   overflow: 'hidden',
-  '& > *': { maxWidth: '100%', lineHeight: '1.25rem' },
+  '& > *': { minWidth: 0, lineHeight: '1.25rem' },
+});
+
+// The category keeps its width first; the extra details give way when the row is tight.
+export const getSecondaryPrimaryStyle = (): SxProps<Theme> => ({
+  flexShrink: 0,
+  maxWidth: '100%',
 });

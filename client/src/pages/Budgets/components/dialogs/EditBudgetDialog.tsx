@@ -24,7 +24,6 @@ const EditBudgetDialog = ({ isOpen, closeDialog, category, budget }: EditBudgetD
     defaultValues: {
       category: category._id,
       limit: budget.limit,
-      applyToRestOfYear: false,
     },
     mode: 'all',
   });
@@ -47,7 +46,7 @@ const EditBudgetDialog = ({ isOpen, closeDialog, category, budget }: EditBudgetD
         onSubmit={update}
         isUpdateForm
       >
-        <BudgetForm isEditing />
+        <BudgetForm />
       </FormDialog>
     </FormProvider>
   );

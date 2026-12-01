@@ -229,6 +229,7 @@
     }
   },
   "filters": {
+    "details": "Details",
     "allCategories": "Categories",
     "allAccounts": "Accounts",
     "allPaymentMethods": "Payment",

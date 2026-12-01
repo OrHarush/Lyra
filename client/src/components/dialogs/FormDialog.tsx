@@ -12,6 +12,8 @@ interface FormDialogProps<T extends FieldValues> extends BaseDialogProps {
   children: ReactNode;
   isUpdateForm?: boolean;
   maxWidth?: Breakpoint;
+  submitLabel?: string;
+  isSubmitDisabled?: boolean;
 }
 
 const FormDialog = <T extends FieldValues>({
@@ -22,6 +24,8 @@ const FormDialog = <T extends FieldValues>({
   children,
   isUpdateForm = false,
   maxWidth = 'xs',
+  submitLabel,
+  isSubmitDisabled = false,
 }: FormDialogProps<T>) => {
   const { t } = useTranslation('common');
   const { reset, handleSubmit } = useFormContext<T>();
@@ -47,8 +51,8 @@ const FormDialog = <T extends FieldValues>({
           <Button onClick={closeDialog} variant="outlined">
             {t('buttons.cancel')}
           </Button>
-          <Button type="submit" variant="contained">
-            {isUpdateForm ? t('buttons.update') : t('buttons.create')}
+          <Button type="submit" variant="contained" disabled={isSubmitDisabled}>
+            {submitLabel ?? (isUpdateForm ? t('buttons.update') : t('buttons.create'))}
           </Button>
         </DialogActions>
       </form>

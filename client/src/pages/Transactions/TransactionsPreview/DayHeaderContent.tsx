@@ -7,19 +7,26 @@ import { formatDayLabel, TransactionDayGroup } from '@/utils/entities/transactio
 
 interface DayHeaderContentProps {
   group: TransactionDayGroup;
+  // A single transaction's total only repeats the amount shown on its own row.
+  isTotalHiddenForSingleTransaction?: boolean;
 }
 
-const DayHeaderContent = ({ group }: DayHeaderContentProps) => {
+const DayHeaderContent = ({
+  group,
+  isTotalHiddenForSingleTransaction = false,
+}: DayHeaderContentProps) => {
   const { t, i18n } = useTranslation('transactions');
   const dayLabel = formatDayLabel(group.dayKey, i18n.language);
   const label = group.isContinued ? `${dayLabel} · ${t('day.continued')}` : dayLabel;
+  const isTotalShown =
+    group.expenseTotal > 0 && !(isTotalHiddenForSingleTransaction && group.transactionCount === 1);
 
   return (
     <Row alignItems="center" justifyContent="space-between" sx={{ gap: 2 }}>
       <Typography variant="caption" color="text.secondary" fontWeight={700} noWrap>
         {label}
       </Typography>
-      {group.expenseTotal > 0 && (
+      {isTotalShown && (
         <CurrencyText
           variant="caption"
           color="text.secondary"

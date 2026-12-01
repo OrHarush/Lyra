@@ -5,6 +5,7 @@ import { getIsraelDate } from '@/utils/israelToday';
 
 export interface DaySummary {
   expenseTotal: number;
+  transactionCount: number;
   firstTransactionId: string;
 }
 
@@ -12,6 +13,8 @@ export interface TransactionDayGroup {
   dayKey: string;
   transactions: ExpandedTransactionDto[];
   expenseTotal: number;
+  // Counted over the whole month, so a day split across pages is not mistaken for a single one.
+  transactionCount: number;
   isContinued: boolean;
 }
 
@@ -33,6 +36,7 @@ export const groupTransactionsByDay = (
       dayKey,
       transactions: dayTransactions,
       expenseTotal: summary?.expenseTotal ?? 0,
+      transactionCount: summary?.transactionCount ?? dayTransactions.length,
       isContinued:
         startsLaterPage &&
         !!summary &&
@@ -46,6 +50,7 @@ export const summarizeDays = (transactions: ExpandedTransactionDto[]): Map<strin
       dayKey,
       {
         expenseTotal: sumExpenses(dayTransactions),
+        transactionCount: dayTransactions.length,
         firstTransactionId: getSourceId(dayTransactions[0]),
       },
     ])

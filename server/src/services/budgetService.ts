@@ -1,6 +1,7 @@
 import {
   CreateBudgetBulkDTO,
   CreateBudgetDTO,
+  CreateBudgetForMonthsDTO,
   fromCents,
   GetBudgetsQuery,
   toCents,
@@ -120,6 +121,30 @@ export const createBulk = async (
 
     return b;
   });
+};
+
+export const createForMonths = async (
+  data: CreateBudgetForMonthsDTO,
+  userId: string,
+  workspaceId: string
+) => {
+  // months from client are 1-based; DB stores 0-based
+  const dbMonths = [...new Set(data.months)].map(month => month - 1);
+
+  const budgets = await budgetRepository.upsertForMonths({
+    workspaceId,
+    userId,
+    categoryId: data.categoryId,
+    year: data.year,
+    months: dbMonths,
+    limit: toCents(data.limit),
+  });
+
+  void analyticsService
+    .track(userId, 'budget_created')
+    .catch(err => console.error('Failed to track budget_created:', err));
+
+  return budgets.map(b => ({ ...b, limit: fromCents(b.limit) }));
 };
 
 export const update = async (id: string, data: UpdateBudgetDTO, workspaceId: string) => {

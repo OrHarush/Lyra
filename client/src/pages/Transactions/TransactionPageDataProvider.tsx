@@ -7,6 +7,7 @@ import { useDebouncedValue } from '@/hooks/common/useDebouncedValue';
 import { useAccounts } from '@/hooks/entities/useAccounts';
 import { useCategories } from '@/hooks/entities/useCategories';
 import { usePaymentMethods } from '@/hooks/entities/usePaymentMethods';
+import { useTransactionDetailsPreference } from '@/pages/Transactions/useTransactionDetailsPreference';
 import {
   ExpandedTransactionDto,
   TransactionPageFormValues,
@@ -70,6 +71,8 @@ interface SelectedTransactionContextValue {
   setSelectedTransaction: (tx?: ExpandedTransactionDto) => void;
   transactionAction?: TransactionAction;
   setTransactionAction: (action?: TransactionAction) => void;
+  isDetailsShown: boolean;
+  toggleDetails: () => void;
 }
 
 const SelectedTransactionContext = createContext<SelectedTransactionContextValue | undefined>(
@@ -97,6 +100,7 @@ export const TransactionPageDataProvider = ({ children }: { children: ReactNode 
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
   const [selectedTransaction, setSelectedTransaction] = useState<ExpandedTransactionDto>();
   const [transactionAction, setTransactionAction] = useState<TransactionAction>();
+  const { isDetailsShown, toggleDetails } = useTransactionDetailsPreference();
 
   useEffect(() => {
     if (categories.length === 0 || selectedCategoryIds.length === 0) {
@@ -196,6 +200,8 @@ export const TransactionPageDataProvider = ({ children }: { children: ReactNode 
         setSelectedTransaction,
         transactionAction,
         setTransactionAction,
+        isDetailsShown,
+        toggleDetails,
       }}
     >
       {children}

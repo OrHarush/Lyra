@@ -11,7 +11,7 @@
     "budgetsLoadError": "נכשל בטעינת תקציבים",
     "budgetUpdated": "התקציב עודכן בהצלחה",
     "budgetCreated": "התקציב נוצר בהצלחה",
-    "budgetSetForYear": "התקציב הוגדר לשאר השנה",
+    "budgetSetForMonths": "התקציב הוגדר ל-{{number}} חודשים",
     "budgetSaveFailed": "נכשל בשמירת התקציב",
     "budgetDeleted": "התקציב נמחק בהצלחה",
     "budgetDeleteFailed": "נכשל במחיקת התקציב"
@@ -32,10 +32,20 @@
     "categoryLabel": "קטגוריה",
     "limitLabel": "מגבלת תקציב חודשי",
     "limitHelper": "תקציב עבור {{monthYear}}",
-    "applyToYear": "החל תקציב זה על שאר השנה",
     "validationError": "נא להזין מגבלת תקציב תקינה",
     "cancel": "ביטול",
     "save": "שמור"
+  },
+  "months": {
+    "question": "על אילו חודשים?",
+    "currentOnly": "{{month}} בלבד",
+    "restOfYear": "שאר השנה ({{range}})",
+    "custom": "בחירת חודשים",
+    "hasBudget": "כבר יש תקציב",
+    "replaceWarning": "ל-{{number}} מהחודשים שבחרת כבר יש תקציב, והוא יוחלף",
+    "selectedCount": "{{number}} חודשים נבחרו",
+    "perMonth": "לחודש",
+    "saveForMonths": "שמור ל-{{number}} חודשים"
   },
   "editBudget": "ערוך תקציב",
   "deleteBudget": "מחק תקציב",

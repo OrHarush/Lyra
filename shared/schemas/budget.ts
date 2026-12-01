@@ -5,11 +5,14 @@ import { objectIdSchema, positiveAmountSchema } from './common';
 export const GetBudgetsSchema = z
   .object({
     year: z.string().regex(/^\d{4}$/, 'validation.required'),
-    month: z.string().regex(/^(1[0-2]|[1-9])$/, 'validation.required'),
+    month: z
+      .string()
+      .regex(/^(1[0-2]|[1-9])$/, 'validation.required')
+      .optional(),
   })
   .transform((data) => ({
     year: parseInt(data.year, 10),
-    month: parseInt(data.month, 10) - 1,
+    month: data.month === undefined ? undefined : parseInt(data.month, 10) - 1,
   }));
 
 export type GetBudgetsQuery = z.infer<typeof GetBudgetsSchema>;
@@ -43,17 +46,38 @@ export const CreateBudgetBulkSchema = z
 
 export type CreateBudgetBulkDTO = z.infer<typeof CreateBudgetBulkSchema>;
 
+export const CreateBudgetForMonthsSchema = z.object({
+  categoryId: objectIdSchema,
+  year: z.number().int().min(2000).max(2100),
+  months: z
+    .array(z.number().int().min(1, 'validation.required').max(12, 'validation.required'))
+    .min(1, 'validation.required')
+    .max(12),
+  limit: positiveAmountSchema,
+});
+
+export type CreateBudgetForMonthsDTO = z.infer<typeof CreateBudgetForMonthsSchema>;
+
 export const UpdateBudgetSchema = z.object({
   limit: positiveAmountSchema,
 });
 
 export type UpdateBudgetDTO = z.infer<typeof UpdateBudgetSchema>;
 
-// Form schema: what the budget form collects (category select + limit)
+export const BUDGET_MONTHS_MODES = ['currentMonth', 'restOfYear', 'custom'] as const;
+
+export type BudgetMonthsMode = (typeof BUDGET_MONTHS_MODES)[number];
+
+const categoryRequiredMessage = 'validation.selectCategory';
+
+// Form schema: what the budget form collects (category select + limit + which months)
 export const BudgetFormSchema = z.object({
-  category: objectIdSchema,
+  category: z
+    .string({ required_error: categoryRequiredMessage, invalid_type_error: categoryRequiredMessage })
+    .regex(/^[a-f\d]{24}$/i, categoryRequiredMessage),
   limit: positiveAmountSchema,
-  applyToRestOfYear: z.boolean().optional(),
+  monthsMode: z.enum(BUDGET_MONTHS_MODES).optional(),
+  customMonths: z.array(z.number().int().min(1).max(12)).optional(),
 });
 
 export type BudgetFormValues = z.infer<typeof BudgetFormSchema>;

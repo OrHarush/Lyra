@@ -229,6 +229,7 @@
     }
   },
   "filters": {
+    "details": "פרטים",
     "allCategories": "קטגוריות",
     "allAccounts": "חשבונות",
     "allPaymentMethods": "תשלום",

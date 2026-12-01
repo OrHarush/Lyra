@@ -37,6 +37,7 @@
     "transferSameAccount": "חשבון מקור ויעד חייבים להיות שונים",
     "transferRequiresAccounts": "העברה דורשת שני חשבונות",
     "categoryRequired": "קטגוריה נדרשת",
+    "selectCategory": "בחר קטגוריה",
     "accountRequired": "חשבון נדרש",
     "accountNumberInvalid": "מספר חשבון חייב להכיל ספרות בלבד",
     "accountNumberTooLong": "מספר חשבון לא יכול לעלות על 20 ספרות",
