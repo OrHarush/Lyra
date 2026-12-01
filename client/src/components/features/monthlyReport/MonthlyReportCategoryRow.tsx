@@ -1,46 +1,66 @@
-import { Typography } from '@mui/material';
+import { LinearProgress, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
+import CategoryIconFrame from '@/components/features/categories/CategoryIconFrame';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import CurrencyText from '@/components/shared/ui/CurrencyText';
-import CategoryIconFrame from '@/components/features/categories/CategoryIconFrame';
+import { useCurrencyFormatter } from '@/hooks/business/useCurrencyFormatter';
 import { CategorySummary } from '@/hooks/monthlyReport/useMonthlyReportPopup';
+import {
+  getBarFillPercent,
+  getBudgetOverrun,
+  getSpendingSharePercent,
+} from '@/utils/entities/monthlyReport';
+
+import { getCategoryBarStyle } from './styles';
 
 interface MonthlyReportCategoryRowProps {
-  rank: number;
   category: CategorySummary;
+  largestAmount: number;
+  totalExpenses: number;
 }
 
-const MonthlyReportCategoryRow = ({ rank, category }: MonthlyReportCategoryRowProps) => {
-  const hasBudget = category.budget !== null && category.budget > 0;
-  const isOverBudget = hasBudget && category.amount > category.budget!;
+const MonthlyReportCategoryRow = ({
+  category,
+  largestAmount,
+  totalExpenses,
+}: MonthlyReportCategoryRowProps) => {
+  const { t } = useTranslation('common');
+  const formatAmount = useCurrencyFormatter();
+  const overrun = getBudgetOverrun(category);
 
   return (
-    <Row justifyContent="space-between" alignItems="center" spacing={1}>
-      <Row alignItems="center" spacing={1.5} minWidth={0}>
-        <Typography
-          variant="body2"
-          color="text.disabled"
-          sx={{ minWidth: 18, textAlign: 'center', flexShrink: 0 }}
-        >
-          {rank}
-        </Typography>
-        <CategoryIconFrame icon={category.icon} color={category.color} />
-        <Typography variant="body2" fontWeight={500} noWrap>
+    <Row alignItems="center" spacing={1.5} py={{ xs: 0.5, md: 1 }}>
+      <CategoryIconFrame icon={category.icon} color={category.color} />
+      <Column flex={1} minWidth={0} spacing={0.75}>
+        <Typography variant="body1" fontWeight={600} noWrap>
           {category.name}
         </Typography>
-      </Row>
-      <Column alignItems="flex-end" spacing={0} flexShrink={0}>
-        <CurrencyText value={-category.amount} hasColor variant="body1" fontWeight={600} />
-        {hasBudget && (
-          <Typography
-            variant="caption"
-            color={isOverBudget ? 'error.main' : 'text.secondary'}
-            dir="ltr"
-          >
-            {`₪${category.budget!.toLocaleString()} / ₪${category.amount.toLocaleString()}`}
+        <LinearProgress
+          variant="determinate"
+          value={getBarFillPercent(category.amount, largestAmount)}
+          sx={getCategoryBarStyle(overrun !== null)}
+        />
+        {overrun && (
+          <Typography variant="caption" color="error.main">
+            {t('monthlyReport.overBudget', {
+              over: formatAmount(overrun.overBy),
+              budget: formatAmount(overrun.budget),
+            })}
           </Typography>
         )}
+      </Column>
+      <Column alignItems="flex-end" spacing={0} flexShrink={0} maxWidth="40%">
+        <CurrencyText
+          value={-category.amount}
+          variant="body1"
+          fontWeight={700}
+          sx={{ overflowWrap: 'anywhere' }}
+        />
+        <Typography variant="caption" color="text.secondary">
+          {`${getSpendingSharePercent(category.amount, totalExpenses)}%`}
+        </Typography>
       </Column>
     </Row>
   );
