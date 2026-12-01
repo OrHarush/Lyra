@@ -4,6 +4,7 @@ import * as analyticsEventRepository from '../repositories/analyticsEventReposit
 import { isExcludedEmail } from '../utils/excludedEmails';
 
 export interface UserAnalyticsSnapshot {
+  userId: string;
   email: string;
   name: string;
   picture: string;
@@ -11,17 +12,16 @@ export interface UserAnalyticsSnapshot {
 }
 
 export const captureUserSnapshot = async (
-  userId: string,
+  userId: string
 ): Promise<UserAnalyticsSnapshot | null> => {
-  const user = await User.findById(userId)
-    .select('email name picture analyticsConsent')
-    .lean();
+  const user = await User.findById(userId).select('email name picture analyticsConsent').lean();
 
   if (!user) {
     return null;
   }
 
   return {
+    userId,
     email: user.email ?? '',
     name: user.name ?? '',
     picture: user.picture ?? '',
@@ -29,10 +29,7 @@ export const captureUserSnapshot = async (
   };
 };
 
-const insertIfConsented = async (
-  event: AnalyticsEventType,
-  snapshot: UserAnalyticsSnapshot,
-) => {
+const insertIfConsented = async (event: AnalyticsEventType, snapshot: UserAnalyticsSnapshot) => {
   if (isExcludedEmail(snapshot.email)) {
     return;
   }
@@ -41,7 +38,12 @@ const insertIfConsented = async (
     return;
   }
 
-  return analyticsEventRepository.insertEvent(event, snapshot.name, snapshot.picture);
+  return analyticsEventRepository.insertEvent(
+    event,
+    snapshot.userId,
+    snapshot.name,
+    snapshot.picture
+  );
 };
 
 export const track = async (userId: string, event: AnalyticsEventType) => {
@@ -56,7 +58,7 @@ export const track = async (userId: string, event: AnalyticsEventType) => {
 
 export const trackWithSnapshot = async (
   event: AnalyticsEventType,
-  snapshot: UserAnalyticsSnapshot,
+  snapshot: UserAnalyticsSnapshot
 ) => insertIfConsented(event, snapshot);
 
 export const countByEvent = async (event: AnalyticsEventType, since?: Date) =>

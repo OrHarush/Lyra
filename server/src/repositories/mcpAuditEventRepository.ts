@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { ClientSession, Types } from 'mongoose';
 
 import McpAuditEvent, { McpAuditEventType } from '../models/McpAuditEvent';
 
@@ -9,3 +9,9 @@ export const insert = (data: {
   clientId?: string;
   detail?: string;
 }) => McpAuditEvent.create(data);
+
+export const anonymizeByUser = (userId: string, session?: ClientSession) =>
+  McpAuditEvent.updateMany(
+    { userId: new Types.ObjectId(userId) },
+    { $set: { userId: null } }
+  ).session(session ?? null);

@@ -1,12 +1,11 @@
-import { Types } from 'mongoose';
+import { ClientSession, Types } from 'mongoose';
 
 import MerchantRule, { IMerchantRule } from '../models/MerchantRule';
 
-export const findByMatchKey = (
-  userId: string,
-  matchKey: string
-): Promise<IMerchantRule | null> =>
-  MerchantRule.findOne({ userId: new Types.ObjectId(userId), matchKey }).lean<IMerchantRule>().exec();
+export const findByMatchKey = (userId: string, matchKey: string): Promise<IMerchantRule | null> =>
+  MerchantRule.findOne({ userId: new Types.ObjectId(userId), matchKey })
+    .lean<IMerchantRule>()
+    .exec();
 
 export const upsert = (
   userId: string,
@@ -23,3 +22,6 @@ export const upsert = (
     },
     { new: true, upsert: true }
   );
+
+export const deleteAllByUser = (userId: string, session?: ClientSession) =>
+  MerchantRule.deleteMany({ userId: new Types.ObjectId(userId) }).session(session ?? null);

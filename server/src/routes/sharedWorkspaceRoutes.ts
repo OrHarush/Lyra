@@ -1,10 +1,7 @@
-import {
-  CreateInvitationSchema,
-  CreateWorkspaceSchema,
-  UpdateWorkspaceSchema,
-} from '@lyra/shared';
+import { CreateInvitationSchema, CreateWorkspaceSchema, UpdateWorkspaceSchema } from '@lyra/shared';
 import { Router } from 'express';
 
+import { exportLimiter, invitationLimiter } from '../config/rateLimiters';
 import {
   createInvitation,
   createWorkspace,
@@ -24,12 +21,13 @@ router.post('/', validateBody(CreateWorkspaceSchema), createWorkspace);
 router.patch('/:id', validateBody(UpdateWorkspaceSchema), updateWorkspace);
 router.post(
   '/:id/invitations',
+  invitationLimiter,
   validateBody(CreateInvitationSchema),
   createInvitation
 );
 router.delete('/:id/invitations/:invId', revokeInvitation);
 router.post('/:id/leave', leaveWorkspace);
 router.delete('/:id/members/:userId', removeMember);
-router.get('/:id/export', exportWorkspaceData);
+router.get('/:id/export', exportLimiter, exportWorkspaceData);
 
 export default router;

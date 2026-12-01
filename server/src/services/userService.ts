@@ -20,7 +20,11 @@ import { deleteMany as deleteDebugSnapshots } from '../repositories/debugSnapsho
 import * as deletionFeedbackRepository from '../repositories/deletionFeedbackRepository';
 import * as feedbackRepository from '../repositories/feedbackRepository';
 import * as investmentPurchaseRepository from '../repositories/investmentPurchaseRepository';
+import * as mcpAuditEventRepository from '../repositories/mcpAuditEventRepository';
+import * as mcpCredentialRepository from '../repositories/mcpCredentialRepository';
+import * as merchantRuleRepository from '../repositories/merchantRuleRepository';
 import * as paymentMethodRepository from '../repositories/paymentMethodRepository';
+import * as shortcutCredentialRepository from '../repositories/shortcutCredentialRepository';
 import { countByUser } from '../repositories/transactionRepository';
 import * as userActivityRepository from '../repositories/userActivityRepository';
 import {
@@ -35,10 +39,7 @@ import * as workspaceRepository from '../repositories/workspaceRepository';
 import { isExcludedEmail } from '../utils/excludedEmails';
 import * as analyticsService from './analyticsService';
 import * as emailService from './emailService';
-import {
-  deleteWorkspaceCompletely,
-  leaveSharedWorkspaceTx,
-} from './workspaceLifecycleService';
+import { deleteWorkspaceCompletely, leaveSharedWorkspaceTx } from './workspaceLifecycleService';
 import { getActiveWorkspaceIdOrThrow } from './workspaceService';
 
 export interface DeletionFeedbackInput {
@@ -126,9 +127,9 @@ export const completeOnboarding = async (userId: string, billingDay?: number) =>
 
   const result = await updateOnboarding(userId);
 
-  void analyticsService.track(userId, 'onboarding_completed').catch(err =>
-    console.error('Failed to track onboarding_completed:', err)
-  );
+  void analyticsService
+    .track(userId, 'onboarding_completed')
+    .catch(err => console.error('Failed to track onboarding_completed:', err));
 
   return result;
 };
@@ -221,9 +222,16 @@ export const deleteUserCompletely = async (userId: string, feedback?: DeletionFe
 
     await investmentPurchaseRepository.deleteAllByUser(userId, session);
     await deleteNotificationIngestionsForUser(userId, session);
+    await merchantRuleRepository.deleteAllByUser(userId, session);
+    await shortcutCredentialRepository.deleteAllForUser(userId, session);
+    await mcpCredentialRepository.deleteAllForUser(userId, session);
+    await mcpAuditEventRepository.anonymizeByUser(userId, session);
     await deleteDebugSnapshots({ userId }, session);
     await userActivityRepository.anonymizeByUser(userId, session);
-    await analyticsEventRepository.anonymizeByUserName(user.name, session);
+    await analyticsEventRepository.anonymizeByUser(
+      { userId, userName: user.name, userAvatar: user.picture ?? '' },
+      session
+    );
     await dailyActivityRepository.anonymizeByUser(userId, session);
     await feedbackRepository.anonymizeByUser(userId, session);
     await deleteUserById(userId, session);

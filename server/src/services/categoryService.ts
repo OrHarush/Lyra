@@ -111,7 +111,7 @@ export const update = async (
 };
 
 export const deleteCategory = async (id: string, workspaceId: string) => {
-  const linkedGoal = await goalRepository.findByCategoryId(id);
+  const linkedGoal = await goalRepository.findByCategoryId(id, workspaceId);
 
   if (linkedGoal) {
     throw ApiError.badRequest(

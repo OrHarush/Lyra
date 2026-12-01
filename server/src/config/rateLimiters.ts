@@ -80,3 +80,31 @@ export const backupLimiter = rateLimit({
   keyGenerator: req => req.userId ?? ipKeyGenerator(req.ip ?? '') ?? 'anonymous',
   message: 'Too many backup requests, please try again in an hour.',
 });
+
+/**
+ * Workspace invitation rate limiter
+ * Each invitation sends an email to an arbitrary address; revoke + re-invite must not become a spam loop
+ * 10 requests per hour per user
+ */
+export const invitationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: req => req.userId ?? ipKeyGenerator(req.ip ?? '') ?? 'anonymous',
+  message: 'Too many invitations, please try again in an hour.',
+});
+
+/**
+ * Feedback rate limiter
+ * Each submission emails the team; caps abuse of the outbound email quota
+ * 10 requests per hour per user
+ */
+export const feedbackLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: req => req.userId ?? ipKeyGenerator(req.ip ?? '') ?? 'anonymous',
+  message: 'Too much feedback submitted, please try again in an hour.',
+});

@@ -1,38 +1,31 @@
-import { CreateFeedbackCommand } from '@lyra/shared';
-
 import { ApiError } from '../errors/ApiError';
 import * as dailyActivityRepository from '../repositories/dailyActivityRepository';
 import * as feedbackRepository from '../repositories/feedbackRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import * as userRepository from '../repositories/userRepository';
+import { SubmitFeedbackBody } from '../schemas/feedbackSchemas';
 import * as emailService from './emailService';
 
 // Users activated before this date who already have ≥3 transactions are silently
 // marked seen on first eligibility check, so the popup never appears retroactively.
 const DEPLOY_DATE = new Date('2026-05-26T00:00:00.000Z');
 
-export const submit = async (feedback: CreateFeedbackCommand, userId: string) => {
-  if (!feedback?.message || !feedback.message.trim()) {
-    throw ApiError.badRequest('Feedback message is required');
-  }
+export const submit = async (feedback: SubmitFeedbackBody, userId: string) => {
+  const user = await userRepository.findById(userId);
 
-  if (feedback.message.length > 1000) {
-    throw ApiError.badRequest('Feedback message is too long');
-  }
-
-  if (!feedback.metadata?.route) {
-    throw ApiError.badRequest('Feedback route is required');
+  if (!user) {
+    throw ApiError.notFound('User not found');
   }
 
   await feedbackRepository.insert({
-    type: feedback.type ?? 'feedback',
-    message: feedback.message.trim(),
+    type: feedback.type,
+    message: feedback.message,
     userId,
-    variant: feedback.variant ?? 'manual',
+    variant: feedback.variant,
     route: feedback.metadata.route,
   });
 
-  await emailService.sendFeedback({ ...feedback, userId });
+  await emailService.sendFeedback({ ...feedback, email: user.email, userId });
 };
 
 export const getSurveyEligibility = async (userId: string): Promise<{ shouldShow: boolean }> => {

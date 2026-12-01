@@ -1,15 +1,12 @@
-import { Types } from 'mongoose';
+import { ClientSession, Types } from 'mongoose';
 
 import ShortcutCredential, {
   IShortcutCredential,
   ShortcutPlatform,
 } from '../models/ShortcutCredential';
+import ShortcutPairingCode from '../models/ShortcutPairingCode';
 
-export const create = (
-  tokenId: string,
-  userId: string,
-  platform: ShortcutPlatform
-) =>
+export const create = (tokenId: string, userId: string, platform: ShortcutPlatform) =>
   ShortcutCredential.create({
     tokenId,
     userId: new Types.ObjectId(userId),
@@ -42,3 +39,10 @@ export const deactivateForUserByPlatform = (userId: string, platform: ShortcutPl
 
 export const touchLastSeen = (tokenId: string) =>
   ShortcutCredential.updateOne({ tokenId, active: true }, { $set: { lastSeenAt: new Date() } });
+
+export const deleteAllForUser = async (userId: string, session?: ClientSession) => {
+  const userObjectId = new Types.ObjectId(userId);
+
+  await ShortcutCredential.deleteMany({ userId: userObjectId }).session(session ?? null);
+  await ShortcutPairingCode.deleteMany({ userId: userObjectId }).session(session ?? null);
+};

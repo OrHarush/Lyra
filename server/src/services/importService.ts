@@ -11,6 +11,7 @@ import { FileFormat, parseFile } from '../utils/fileParser';
 import { fingerprintForImportRow } from '../utils/importFingerprint';
 import * as analyticsService from './analyticsService';
 import { invalidateQuickChipsCache } from './transactions/quickChipsService';
+import { assertRefsBelongToWorkspace } from './workspaceRefsService';
 import { getActiveWorkspaceIdOrThrow } from './workspaceService';
 
 interface PreviewRow {
@@ -31,7 +32,9 @@ export interface ImportPreview {
   format: FileFormat;
 }
 
-const summarizeCards = (rows: PreviewRow[]): { cards: string[]; cardCounts: Record<string, number> } => {
+const summarizeCards = (
+  rows: PreviewRow[]
+): { cards: string[]; cardCounts: Record<string, number> } => {
   const counts: Record<string, number> = {};
   const order: string[] = [];
 
@@ -104,6 +107,10 @@ export const importTransactions = async (
   if (!account) {
     throw ApiError.notFound('Account not found.');
   }
+
+  await assertRefsBelongToWorkspace(workspaceIdStr, {
+    categoryIds: dto.rows.map(row => row.categoryId),
+  });
 
   const distinctPaymentMethodIds = Array.from(
     new Set(

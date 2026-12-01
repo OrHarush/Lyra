@@ -80,10 +80,15 @@ export const approveAwaiting = async (
 export const moveToTemplate = (
   fromTemplateId: string,
   fromDate: Date,
-  data: Partial<ITransaction>
+  data: Partial<ITransaction>,
+  workspaceId: string
 ) =>
   Transaction.updateMany(
-    { templateId: new Types.ObjectId(fromTemplateId), date: { $gte: fromDate } },
+    {
+      templateId: new Types.ObjectId(fromTemplateId),
+      workspaceId: new Types.ObjectId(workspaceId),
+      date: { $gte: fromDate },
+    },
     { $set: data }
   );
 
@@ -173,11 +178,10 @@ export const insert = async (data: Omit<ITransaction, '_id'>) => {
 };
 
 export const updateById = async (id: string, data: Partial<ITransaction>, workspaceId: string) =>
-  Transaction.findOneAndUpdate(
-    { _id: id, workspaceId: new Types.ObjectId(workspaceId) },
-    data,
-    { new: true, runValidators: true }
-  )
+  Transaction.findOneAndUpdate({ _id: id, workspaceId: new Types.ObjectId(workspaceId) }, data, {
+    new: true,
+    runValidators: true,
+  })
     .populate('category')
     .populate('paymentMethod')
     .populate('account')
@@ -199,11 +203,18 @@ export const deleteMany = (filter: object, session?: ClientSession) =>
   Transaction.deleteMany(filter).session(session ?? null);
 
 export const findAllByWorkspace = async (workspaceId: string) =>
-  Transaction.find({ workspaceId: new Types.ObjectId(workspaceId) }).lean<ITransaction[]>().exec();
+  Transaction.find({ workspaceId: new Types.ObjectId(workspaceId) })
+    .lean<ITransaction[]>()
+    .exec();
 
-export const deleteByTemplateIdFromDate = (templateId: string, fromDate: Date) =>
+export const deleteByTemplateIdFromDate = (
+  templateId: string,
+  fromDate: Date,
+  workspaceId: string
+) =>
   Transaction.deleteMany({
     templateId: new Types.ObjectId(templateId),
+    workspaceId: new Types.ObjectId(workspaceId),
     date: { $gte: fromDate },
   });
 
@@ -237,11 +248,7 @@ export const countByPaymentMethodId = async (
     paymentMethod: new Types.ObjectId(paymentMethodId),
   });
 
-export const reassignPaymentMethod = async (
-  workspaceId: string,
-  oldId: string,
-  newId: string
-) =>
+export const reassignPaymentMethod = async (workspaceId: string, oldId: string, newId: string) =>
   Transaction.updateMany(
     { workspaceId: new Types.ObjectId(workspaceId), paymentMethod: new Types.ObjectId(oldId) },
     { $set: { paymentMethod: new Types.ObjectId(newId) } }

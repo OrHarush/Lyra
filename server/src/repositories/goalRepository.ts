@@ -13,10 +13,7 @@ export const findMany = async (workspaceId: string, filter: GoalFilter = {}) => 
     query.status = filter.status;
   }
 
-  return Goal.find(query)
-    .sort({ createdAt: -1 })
-    .lean<IGoal[]>()
-    .exec();
+  return Goal.find(query).sort({ createdAt: -1 }).lean<IGoal[]>().exec();
 };
 
 export const findById = async (id: string, workspaceId: string) =>
@@ -24,9 +21,11 @@ export const findById = async (id: string, workspaceId: string) =>
     .lean<IGoal>()
     .exec();
 
-// No userId/workspaceId arg — categoryId itself is unique across the collection (per the goal model index).
-export const findByCategoryId = async (categoryId: string) =>
-  Goal.findOne({ categoryId: new Types.ObjectId(categoryId) })
+export const findByCategoryId = async (categoryId: string, workspaceId: string) =>
+  Goal.findOne({
+    categoryId: new Types.ObjectId(categoryId),
+    workspaceId: new Types.ObjectId(workspaceId),
+  })
     .lean<IGoal>()
     .exec();
 
@@ -48,11 +47,10 @@ export const insert = async (
 };
 
 export const updateById = async (id: string, data: Partial<IGoal>, workspaceId: string) =>
-  Goal.findOneAndUpdate(
-    { _id: id, workspaceId: new Types.ObjectId(workspaceId) },
-    data,
-    { new: true, runValidators: true }
-  )
+  Goal.findOneAndUpdate({ _id: id, workspaceId: new Types.ObjectId(workspaceId) }, data, {
+    new: true,
+    runValidators: true,
+  })
     .lean<IGoal>()
     .exec();
 

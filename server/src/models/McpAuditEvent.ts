@@ -6,7 +6,8 @@ export type McpAuditEventType =
 export interface IMcpAuditEvent {
   _id: Types.ObjectId;
   type: McpAuditEventType;
-  userId: Types.ObjectId;
+  // Null once the user deletes their account: the event stays as an audit record, unlinked.
+  userId: Types.ObjectId | null;
   connectionId: Types.ObjectId;
   clientId?: string;
   detail?: string;
@@ -23,7 +24,7 @@ const McpAuditEventSchema = new Schema<IMcpAuditEvent>(
       enum: ['MCP_CONNECTED', 'MCP_REVOKED', 'MCP_TOKEN_USED', 'MCP_REFRESH_REUSE_DETECTED'],
       required: true,
     },
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     connectionId: { type: Schema.Types.ObjectId, ref: 'McpConnection', required: true },
     clientId: { type: String },
     detail: { type: String, maxlength: 100 },

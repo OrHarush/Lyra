@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { ApiError } from '../errors/ApiError';
 import { ApiResponse } from '../http/ApiResponse';
 import { asyncHandler } from '../middlewares/asyncHandler';
+import { SubmitFeedbackBody } from '../schemas/feedbackSchemas';
 import * as feedbackService from '../services/feedbackService';
 
 export const submitFeedback = asyncHandler(async (req: Request, res: Response) => {
@@ -10,7 +11,7 @@ export const submitFeedback = asyncHandler(async (req: Request, res: Response) =
     throw ApiError.unauthorized('Unauthorized');
   }
 
-  await feedbackService.submit(req.body, req.userId);
+  await feedbackService.submit(req.validatedBody as SubmitFeedbackBody, req.userId);
 
   return ApiResponse.ok(res, { message: 'Feedback submitted successfully' });
 });

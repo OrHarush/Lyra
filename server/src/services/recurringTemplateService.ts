@@ -166,9 +166,9 @@ export const create = async (
 
   const created = await recurringTemplateRepository.insert(mapped);
 
-  void analyticsService.track(userId, 'recurring_created').catch(err =>
-    console.error('Failed to track recurring_created:', err)
-  );
+  void analyticsService
+    .track(userId, 'recurring_created')
+    .catch(err => console.error('Failed to track recurring_created:', err));
 
   return { ...created.toObject(), amount: fromCents(created.amount) };
 };
@@ -286,11 +286,23 @@ export const deactivateFrom = async (
 
   if (isDeletingFromStart) {
     await recurringTemplateRepository.updateById(templateId, { isActive: false }, workspaceId);
-    await transactionRepository.deleteByTemplateIdFromDate(templateId, existing.startDate);
+    await transactionRepository.deleteByTemplateIdFromDate(
+      templateId,
+      existing.startDate,
+      workspaceId
+    );
   } else {
     const endOfPrevMonth = fromPoint.subtract(1, 'day').toDate();
-    await recurringTemplateRepository.updateById(templateId, { endDate: endOfPrevMonth }, workspaceId);
-    await transactionRepository.deleteByTemplateIdFromDate(templateId, fromPoint.toDate());
+    await recurringTemplateRepository.updateById(
+      templateId,
+      { endDate: endOfPrevMonth },
+      workspaceId
+    );
+    await transactionRepository.deleteByTemplateIdFromDate(
+      templateId,
+      fromPoint.toDate(),
+      workspaceId
+    );
   }
 
   const updated = await recurringTemplateRepository.findById(templateId, workspaceId);
@@ -317,16 +329,15 @@ export const splitTemplate = async (
   const { fromDate, ...changes } = dto;
   const splitPoint = dayjs.utc(fromDate).startOf('month');
   const endOfPrevMonth = splitPoint.subtract(1, 'day').toDate();
+  const effectiveType = (changes.type ?? existing.type) as 'Income' | 'Expense' | 'Transfer';
+
+  await validateRefs(effectiveType, changes, workspaceId);
 
   await recurringTemplateRepository.updateById(
     templateId,
     { endDate: endOfPrevMonth },
     workspaceId
   );
-
-  const effectiveType = (changes.type ?? existing.type) as 'Income' | 'Expense' | 'Transfer';
-
-  await validateRefs(effectiveType, changes, workspaceId);
 
   const newTemplateData: Omit<IRecurringTemplate, '_id'> = {
     userId: existing.userId,
@@ -370,10 +381,15 @@ export const splitTemplate = async (
     await transactionRepository.moveToTemplate(
       templateId,
       splitPoint.toDate(),
-      toRecordedRowChanges(newTemplateId, newTemplateData)
+      toRecordedRowChanges(newTemplateId, newTemplateData),
+      workspaceId
     );
   } else {
-    await transactionRepository.deleteByTemplateIdFromDate(templateId, splitPoint.toDate());
+    await transactionRepository.deleteByTemplateIdFromDate(
+      templateId,
+      splitPoint.toDate(),
+      workspaceId
+    );
   }
 
   await materializeOccurrence(
@@ -533,15 +549,21 @@ export const materializeOccurrence = async (
 
   const effectiveType = (dto.type ?? template.type) as 'Income' | 'Expense' | 'Transfer';
 
-  await validateRefs(effectiveType, {
-    categoryId: dto.categoryId ?? template.category?.toString(),
-    accountId: dto.accountId ?? template.account?.toString(),
-    paymentMethodId: dto.paymentMethodId ?? template.paymentMethod?.toString(),
-    fromAccountId: dto.fromAccountId ?? template.fromAccount?.toString(),
-    toAccountId: dto.toAccountId ?? template.toAccount?.toString(),
-  }, workspaceId);
+  await validateRefs(
+    effectiveType,
+    {
+      categoryId: dto.categoryId ?? template.category?.toString(),
+      accountId: dto.accountId ?? template.account?.toString(),
+      paymentMethodId: dto.paymentMethodId ?? template.paymentMethod?.toString(),
+      fromAccountId: dto.fromAccountId ?? template.fromAccount?.toString(),
+      toAccountId: dto.toAccountId ?? template.toAccount?.toString(),
+    },
+    workspaceId
+  );
 
-  const txDate = dto.date ? new Date(dto.date) : clampedDate(occurrence.year(), occurrence.month(), template.dayOfMonth);
+  const txDate = dto.date
+    ? new Date(dto.date)
+    : clampedDate(occurrence.year(), occurrence.month(), template.dayOfMonth);
 
   const buildTxData = (fallbackAmount: number): Omit<ITransaction, '_id'> => ({
     name: dto.name ?? template.name ?? '',
@@ -552,7 +574,9 @@ export const materializeOccurrence = async (
     frequency: template.frequency,
     belongToPreviousMonth: dto.belongToPreviousMonth ?? template.belongToPreviousMonth ?? false,
     category: dto.categoryId ? new Types.ObjectId(dto.categoryId) : template.category,
-    paymentMethod: dto.paymentMethodId ? new Types.ObjectId(dto.paymentMethodId) : template.paymentMethod,
+    paymentMethod: dto.paymentMethodId
+      ? new Types.ObjectId(dto.paymentMethodId)
+      : template.paymentMethod,
     account: dto.accountId ? new Types.ObjectId(dto.accountId) : template.account,
     fromAccount: dto.fromAccountId ? new Types.ObjectId(dto.fromAccountId) : template.fromAccount,
     toAccount: dto.toAccountId ? new Types.ObjectId(dto.toAccountId) : template.toAccount,
@@ -609,7 +633,10 @@ export const materializeOccurrence = async (
 
 // Per-user cron-driven generator. Templates query stays userId-scoped (findActiveByUser),
 // updates use the userId-variant repo helper. Both flip when the cron path moves to workspace iteration.
-export const generatePendingTransactions = async (userId: string, upToDate: Date = dayjs.utc().add(3, 'hours').toDate()) => {
+export const generatePendingTransactions = async (
+  userId: string,
+  upToDate: Date = dayjs.utc().add(3, 'hours').toDate()
+) => {
   const templates = await recurringTemplateRepository.findActiveByUser(userId);
   const created: Awaited<ReturnType<typeof transactionRepository.insert>>[] = [];
   const upToMonth = dayjs.utc(upToDate).startOf('month');

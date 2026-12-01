@@ -29,8 +29,8 @@ export const devLogin = asyncHandler(async (_req: Request, res: Response) => {
 });
 
 export const acceptTerms = asyncHandler(async (req: Request, res: Response) => {
-  const locale = req.body.locale || 'en';
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress) as string;
+  const locale = typeof req.body?.locale === 'string' ? req.body.locale : '';
+  const ip = req.ip ?? '';
   const userAgent = req.headers['user-agent'] || '';
 
   const updatedUser = await acceptTermsService({

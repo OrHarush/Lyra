@@ -12,6 +12,7 @@ import { ApiError } from '../errors/ApiError';
 import { IBudget } from '../models/Budget';
 import * as budgetRepository from '../repositories/budgetRepository';
 import * as analyticsService from './analyticsService';
+import { assertRefsBelongToWorkspace } from './workspaceRefsService';
 
 export const findAll = async (workspaceId: string, options: GetBudgetsQuery) => {
   const budgets = await budgetRepository.findMany(workspaceId, options);
@@ -36,6 +37,8 @@ export const getBudgetById = async (id: string, workspaceId: string) => {
 export const create = async (data: CreateBudgetDTO, userId: string, workspaceId: string) => {
   // month from client is 1-based (1-12); DB stores 0-based (0-11)
   const dbMonth = data.month - 1;
+
+  await assertRefsBelongToWorkspace(workspaceId, { categoryIds: [data.categoryId] });
 
   const existing = await budgetRepository.findByMonthYearCategory(
     workspaceId,
@@ -75,6 +78,8 @@ export const createBulk = async (
   userId: string,
   workspaceId: string
 ) => {
+  await assertRefsBelongToWorkspace(workspaceId, { categoryIds: [data.categoryId] });
+
   const budgets: Omit<IBudget, '_id'>[] = [];
 
   // startMonth/endMonth are 1-based; convert to 0-based for DB

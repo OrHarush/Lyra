@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { ClientSession, Types } from 'mongoose';
 
 import McpConnection, { IMcpConnection } from '../models/McpConnection';
 import McpToken, { IMcpToken, McpTokenType } from '../models/McpToken';
@@ -95,3 +95,15 @@ export const findTokenByHash = (tokenHash: string): Promise<IMcpToken | null> =>
 
 export const deleteTokensForConnection = (connectionId: Types.ObjectId) =>
   McpToken.deleteMany({ connectionId }).exec();
+
+export const deleteAllForUser = async (userId: string, session?: ClientSession) => {
+  const connections = await McpConnection.find({ userId: new Types.ObjectId(userId) })
+    .select('_id')
+    .session(session ?? null)
+    .lean<Pick<IMcpConnection, '_id'>[]>()
+    .exec();
+  const connectionIds = connections.map(connection => connection._id);
+
+  await McpToken.deleteMany({ connectionId: { $in: connectionIds } }).session(session ?? null);
+  await McpConnection.deleteMany({ _id: { $in: connectionIds } }).session(session ?? null);
+};

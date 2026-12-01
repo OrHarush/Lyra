@@ -1,13 +1,19 @@
-import { ClientSession } from 'mongoose';
+import { ClientSession, Types } from 'mongoose';
 
 import AnalyticsEvent, { AnalyticsEventType } from '../models/AnalyticsEvent';
 
 export const insertEvent = async (
   event: AnalyticsEventType,
+  userId: string,
   userName: string,
-  userAvatar: string,
+  userAvatar: string
 ) => {
-  const doc = new AnalyticsEvent({ event, userName, userAvatar });
+  const doc = new AnalyticsEvent({
+    event,
+    userId: new Types.ObjectId(userId),
+    userName,
+    userAvatar,
+  });
 
   return doc.save();
 };
@@ -38,7 +44,7 @@ export const findRecent = async (limit: number): Promise<RecentActivityRow[]> =>
 
 export const findRecentBefore = async (
   cursor: Date | undefined,
-  limit: number,
+  limit: number
 ): Promise<RecentActivityRow[]> => {
   const filter = cursor ? { createdAt: { $lt: cursor } } : {};
 
@@ -49,8 +55,18 @@ export const findRecentBefore = async (
     .lean();
 };
 
-export const anonymizeByUserName = (userName: string, session?: ClientSession) =>
+// Events written before userId was stored are matched on name AND avatar together, so a
+// different user who only shares the display name is left untouched.
+export const anonymizeByUser = (
+  user: { userId: string; userName: string; userAvatar: string },
+  session?: ClientSession
+) =>
   AnalyticsEvent.updateMany(
-    { userName },
-    { $set: { userName: '', userAvatar: '' } },
+    {
+      $or: [
+        { userId: new Types.ObjectId(user.userId) },
+        { userId: null, userName: user.userName, userAvatar: user.userAvatar },
+      ],
+    },
+    { $set: { userId: null, userName: '', userAvatar: '' } }
   ).session(session ?? null);
