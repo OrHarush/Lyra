@@ -239,6 +239,15 @@ export const countByAccountId = async (workspaceId: string, accountId: string) =
     buildTransactionQuery(workspaceId, undefined, undefined, undefined, undefined, [accountId])
   );
 
+export const countByCategoryId = async (
+  workspaceId: string,
+  categoryId: string
+): Promise<number> =>
+  Transaction.countDocuments({
+    workspaceId: new Types.ObjectId(workspaceId),
+    category: new Types.ObjectId(categoryId),
+  });
+
 export const countByPaymentMethodId = async (
   workspaceId: string,
   paymentMethodId: string

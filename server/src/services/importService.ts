@@ -6,6 +6,7 @@ import { ITransaction } from '../models/Transaction';
 import * as accountRepository from '../repositories/accountRepository';
 import * as paymentMethodRepository from '../repositories/paymentMethodRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
+import * as workspaceMemberRepository from '../repositories/workspaceMemberRepository';
 import { CheckDuplicatesDTO, ImportTransactionsDTO } from '../schemas/importSchemas';
 import { FileFormat, parseFile } from '../utils/fileParser';
 import { fingerprintForImportRow } from '../utils/importFingerprint';
@@ -178,7 +179,7 @@ export const importTransactions = async (
       .track(userId, 'csv_imported')
       .catch(err => console.error('Failed to track csv_imported:', err));
 
-    return { inserted: result.length, skipped, failed: 0 };
+    return { inserted: result.length, skipped, failed: filteredRows.length - result.length };
   } catch (err: unknown) {
     // Mongoose/MongoDB BulkWriteError with ordered:false: some docs may have been inserted.
     // The error exposes `insertedDocs` for the successful subset.
@@ -209,13 +210,18 @@ export interface DuplicateCheckResult {
   duplicateRowIndices: number[];
 }
 
+// A row's fingerprint embeds whoever stored it, so a partner's earlier import only matches
+// when every workspace member is tried as the importer.
 export const findDuplicates = async (
   dto: CheckDuplicatesDTO,
   userId: string
 ): Promise<DuplicateCheckResult> => {
   const workspaceId = (await getActiveWorkspaceIdOrThrow(userId)).toString();
-  const fingerprints = dto.rows.map(row => fingerprintForImportRow(userId, dto.accountId, row));
-  const uniqueFingerprints = [...new Set(fingerprints)];
+  const members = await workspaceMemberRepository.findByWorkspace(workspaceId);
+  const fingerprintsByRow = dto.rows.map(row =>
+    members.map(member => fingerprintForImportRow(member.userId.toString(), dto.accountId, row))
+  );
+  const uniqueFingerprints = [...new Set(fingerprintsByRow.flat())];
 
   const existingFingerprints = await transactionRepository.findExistingFingerprints(
     workspaceId,
@@ -223,8 +229,8 @@ export const findDuplicates = async (
   );
   const existing = new Set(existingFingerprints);
 
-  const duplicateRowIndices = fingerprints.reduce<number[]>((indices, fingerprint, index) => {
-    if (existing.has(fingerprint)) {
+  const duplicateRowIndices = fingerprintsByRow.reduce<number[]>((indices, fingerprints, index) => {
+    if (fingerprints.some(fingerprint => existing.has(fingerprint))) {
       indices.push(index);
     }
 

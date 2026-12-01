@@ -176,9 +176,7 @@ describe('importing rows', () => {
     expect(row?.paymentMethod?.toString()).toBe(cash);
   });
 
-  // Mongoose drops a document that fails validation when inserting unordered and the response
-  // then reports it as neither inserted nor failed.
-  it.fails('reports a row that could not be stored as failed', async () => {
+  it('reports a row that could not be stored as failed', async () => {
     const world = await createWorld();
     const res = await importRows(world, [
       { date: '2026-11-03', name: 'Good', amount: 10 },
@@ -290,9 +288,7 @@ describe('duplicate detection', () => {
     expect(res.body.data.duplicateRowIndices).toEqual([0]);
   });
 
-  // The fingerprint contains the importing user, so a partner re-importing the same statement
-  // into the shared account is not recognised.
-  it.fails('flags rows a partner in the same workspace already imported', async () => {
+  it('flags rows a partner in the same workspace already imported', async () => {
     const world = await createWorld();
     const partner = await createUser();
 

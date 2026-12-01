@@ -95,11 +95,11 @@ describe('parseFile: malformed input', () => {
     expect(result.warnings).toContain('Could not parse 1 row(s).');
   });
 
-  // 31/02/2026 is silently shifted to 2026-03-03 instead of counting as an unparseable row.
-  it.fails('rejects an impossible calendar date instead of shifting it', () => {
+  it('rejects an impossible calendar date instead of shifting it', () => {
     const result = parse('Date,Description,Amount', '31/02/2026,X,1');
 
     expect(result.rows).toEqual([]);
+    expect(result.warnings).toContain('Could not parse 1 row(s).');
   });
 
   it('rejects a file with no recognisable header with a 400', () => {

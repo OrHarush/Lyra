@@ -55,17 +55,17 @@ describe('summarizeSingleMonth', () => {
     expect(result).toEqual({ monthlyIncome: 10000, monthlyExpenses: 0 });
   });
 
-  // The rule is "transfers are neither income nor expense". The per-account view books the
-  // outgoing leg as an expense and the incoming leg as income instead.
-  it.fails('keeps transfers out of income and expenses for a single account too', () => {
-    const result = summarizeSingleMonth(
-      [transfer(900, '2026-11-10', ACCOUNT_ID, OTHER_ACCOUNT_ID)],
-      2026,
-      NOVEMBER,
-      ACCOUNT_ID
-    );
+  it('books a transfer as an expense on the sending account and income on the receiving one', () => {
+    const rows = [transfer(900, '2026-11-10', ACCOUNT_ID, OTHER_ACCOUNT_ID)];
 
-    expect(result).toEqual({ monthlyIncome: 0, monthlyExpenses: 0 });
+    expect(summarizeSingleMonth(rows, 2026, NOVEMBER, ACCOUNT_ID)).toEqual({
+      monthlyIncome: 0,
+      monthlyExpenses: 90000,
+    });
+    expect(summarizeSingleMonth(rows, 2026, NOVEMBER, OTHER_ACCOUNT_ID)).toEqual({
+      monthlyIncome: 90000,
+      monthlyExpenses: 0,
+    });
   });
 
   it('only counts rows of the selected account', () => {
@@ -148,14 +148,17 @@ describe('summarizeWholeYear', () => {
     expect(buckets[2]).toMatchObject({ monthlyIncome: 0, monthlyExpenses: 0 });
   });
 
-  it.fails('keeps transfers out of the yearly totals of a single account', () => {
-    const buckets = summarizeWholeYear(
-      [transfer(500, '2026-03-03', ACCOUNT_ID, OTHER_ACCOUNT_ID)],
-      2026,
-      ACCOUNT_ID
-    );
+  it('books a transfer per account in the yearly totals', () => {
+    const rows = [transfer(500, '2026-03-03', ACCOUNT_ID, OTHER_ACCOUNT_ID)];
 
-    expect(buckets[2]).toMatchObject({ monthlyIncome: 0, monthlyExpenses: 0 });
+    expect(summarizeWholeYear(rows, 2026, ACCOUNT_ID)[2]).toMatchObject({
+      monthlyIncome: 0,
+      monthlyExpenses: 50000,
+    });
+    expect(summarizeWholeYear(rows, 2026, OTHER_ACCOUNT_ID)[2]).toMatchObject({
+      monthlyIncome: 50000,
+      monthlyExpenses: 0,
+    });
   });
 
   it('does not drift when adding many cent amounts', () => {

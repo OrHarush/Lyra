@@ -310,8 +310,10 @@ const isSummaryRow = (row: RawRow): boolean => {
 
 const toIsoDateString = (year: number, month: number, day: number): string | null => {
   const d = new Date(Date.UTC(year, month - 1, day));
+  const isRealDate =
+    d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 
-  return isNaN(d.getTime()) ? null : d.toISOString().split('T')[0];
+  return isRealDate ? d.toISOString().split('T')[0] : null;
 };
 
 const parseDate = (value: CellValue): string | null => {

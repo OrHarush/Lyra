@@ -5,6 +5,7 @@ import { ApiError } from '../errors/ApiError';
 import { ICategory } from '../models/Category';
 import * as categoryRepository from '../repositories/categoryRepository';
 import * as goalRepository from '../repositories/goalRepository';
+import * as transactionRepository from '../repositories/transactionRepository';
 import * as analyticsService from './analyticsService';
 
 const FREQUENT_WINDOW_DAYS = 60;
@@ -119,6 +120,10 @@ export const deleteCategory = async (id: string, workspaceId: string) => {
     );
   }
 
+  if (await hasTransactions(id, workspaceId)) {
+    throw ApiError.badRequest('CATEGORY_HAS_TRANSACTIONS');
+  }
+
   const deleted = await categoryRepository.remove(id, workspaceId);
 
   if (!deleted) {
@@ -127,3 +132,7 @@ export const deleteCategory = async (id: string, workspaceId: string) => {
 
   return deleted;
 };
+
+const hasTransactions = async (categoryId: string, workspaceId: string) =>
+  Types.ObjectId.isValid(categoryId) &&
+  (await transactionRepository.countByCategoryId(workspaceId, categoryId)) > 0;

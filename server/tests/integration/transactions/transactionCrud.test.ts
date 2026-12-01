@@ -318,19 +318,23 @@ describe('deleting a payment method that has transactions', () => {
 });
 
 describe('deleting a category that has transactions', () => {
-  // Either refusing or reassigning is acceptable; leaving rows that point at a category that
-  // no longer exists is not, because every summary groups by category type.
-  it.fails('never leaves a transaction pointing at a category that no longer exists', async () => {
+  it('refuses to delete it, leaving the transactions and the category in place', async () => {
     const world = await createWorld();
 
     await create(world);
 
     const res = await asUser(world.id).delete(`/api/categories/${world.expenseCategoryId}`);
     const row = await Transaction.findOne({ workspaceId: world.workspaceId }).lean();
-    const rejected = res.status >= 400 && res.status < 500;
-    const stillResolves = row?.category?.toString() !== world.expenseCategoryId;
 
-    expect(rejected || stillResolves).toBe(true);
+    expect(res.status).toBe(400);
+    expect(row?.category?.toString()).toBe(world.expenseCategoryId);
+  });
+
+  it('deletes a category that no transaction uses', async () => {
+    const world = await createWorld();
+    const res = await asUser(world.id).delete(`/api/categories/${world.expenseCategoryId}`);
+
+    expect(res.status).toBe(200);
   });
 
   it('rejects a Savings category created without a goal with 400', async () => {
@@ -340,14 +344,12 @@ describe('deleting a category that has transactions', () => {
     expect(res.status).toBe(400);
   });
 
-  // The unique index violation surfaces as a 500 instead of a client error.
-  it.fails('rejects a duplicate category name and type with a 4xx', async () => {
+  it('rejects a duplicate category name and type with 409', async () => {
     const world = await createWorld();
 
     await asUser(world.id).post('/api/categories', { name: 'Food', type: 'Expense' });
     const res = await asUser(world.id).post('/api/categories', { name: 'Food', type: 'Expense' });
 
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(res.status).toBeLessThan(500);
+    expect(res.status).toBe(409);
   });
 });
