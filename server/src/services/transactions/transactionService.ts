@@ -4,9 +4,9 @@ import utc from 'dayjs/plugin/utc';
 import mongoose, { Types } from 'mongoose';
 
 import { ApiError } from '../../errors/ApiError';
-import Category from '../../models/Category';
 import { AUTOMATION_SOURCES, ITransaction, TransactionSource } from '../../models/Transaction';
 import User from '../../models/User';
+import * as categoryRepository from '../../repositories/categoryRepository';
 import * as recurringTemplateRepository from '../../repositories/recurringTemplateRepository';
 import * as transactionRepository from '../../repositories/transactionRepository';
 import {
@@ -33,6 +33,7 @@ import * as analyticsService from '../analyticsService';
 import { findScheduledTransactions } from '../balance/findScheduledTransactions';
 import { computeAccountBalance, getBalanceForecast, syncAccountBalance } from '../balanceService';
 import { confirmsAwaitingBill } from '../bills/billApproval';
+import { assertRefsBelongToWorkspace } from '../workspaceRefsService';
 import { buildCalendarDays, flattenEvents } from './buildCalendarDays';
 import { buildVirtualTransactions } from './buildVirtualTransactions';
 import { invalidateQuickChipsCache } from './quickChipsService';
@@ -42,9 +43,7 @@ dayjs.extend(utc);
 const syncBalanceFor = async (workspaceId: string, accountIds: (string | undefined)[]) => {
   const unique = [...new Set(accountIds.filter(Boolean))] as string[];
 
-  const results = await Promise.allSettled(
-    unique.map(id => syncAccountBalance(workspaceId, id))
-  );
+  const results = await Promise.allSettled(unique.map(id => syncAccountBalance(workspaceId, id)));
 
   results.forEach((result, index) => {
     if (result.status === 'rejected') {
@@ -94,19 +93,12 @@ export const findAll = async (workspaceId: string, options: GetTransactionsOptio
       paymentMethodIds,
       resolvedAccountIds
     );
-    const virtualTransactions = buildVirtualTransactions(
-      matchingTemplates,
-      transactions,
-      from,
-      to
-    );
+    const virtualTransactions = buildVirtualTransactions(matchingTemplates, transactions, from, to);
 
     transactions.push(...virtualTransactions);
   }
 
-  const expandedTransactions = expandTransfers
-    ? expandTransactions(transactions)
-    : transactions;
+  const expandedTransactions = expandTransfers ? expandTransactions(transactions) : transactions;
 
   const txWithEffectiveMonth = expandedTransactions.map(tx => {
     const { year, month } = getEffectiveMonth(tx);
@@ -260,6 +252,41 @@ export const countAll = async (
   return { total, recurringTemplates };
 };
 
+type TransactionRefFields = Pick<
+  UpdateTransactionDTO,
+  'categoryId' | 'accountId' | 'fromAccountId' | 'toAccountId' | 'paymentMethodId'
+>;
+
+const assertTransactionRefsBelongToWorkspace = async (
+  workspaceId: string,
+  refs: TransactionRefFields,
+  type: ITransaction['type']
+) => {
+  await assertRefsBelongToWorkspace(workspaceId, {
+    categoryIds: [refs.categoryId],
+    accountIds: [refs.accountId, refs.fromAccountId, refs.toAccountId],
+    paymentMethodIds: [refs.paymentMethodId],
+  });
+
+  if (refs.categoryId && (type === 'Expense' || type === 'Income')) {
+    await assertCategoryFitsType(workspaceId, refs.categoryId, type);
+  }
+};
+
+const assertCategoryFitsType = async (
+  workspaceId: string,
+  categoryId: string,
+  type: 'Expense' | 'Income'
+) => {
+  const category = await categoryRepository.findById(categoryId, workspaceId);
+
+  if (category && !isCategoryCompatibleWithTransactionType(category.type, type)) {
+    throw ApiError.badRequest(
+      `Category type mismatch: category is ${category.type} but transaction is ${type}`
+    );
+  }
+};
+
 export const create = async (
   data: CreateTransactionDTO,
   userId: string,
@@ -269,22 +296,7 @@ export const create = async (
 ) => {
   const isAutomation = AUTOMATION_SOURCES.includes(source);
 
-  if ((data.type === 'Expense' || data.type === 'Income') && data.categoryId) {
-    const category = await Category.findOne({
-      _id: data.categoryId,
-      workspaceId: new Types.ObjectId(workspaceId),
-    });
-
-    if (!category) {
-      throw ApiError.badRequest('Invalid category for this workspace');
-    }
-
-    if (!isCategoryCompatibleWithTransactionType(category.type, data.type)) {
-      throw ApiError.badRequest(
-        `Category type mismatch: category is ${category.type} but transaction is ${data.type}`
-      );
-    }
-  }
+  await assertTransactionRefsBelongToWorkspace(workspaceId, data, data.type);
 
   const mapped: Omit<ITransaction, '_id'> = {
     name: data.name ?? '',
@@ -340,6 +352,8 @@ export const update = async (
   if (!existing) {
     throw ApiError.notFound('Transaction not found');
   }
+
+  await assertTransactionRefsBelongToWorkspace(workspaceId, data, data.type ?? existing.type);
 
   const mapped: Partial<ITransaction> = {};
 

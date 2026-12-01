@@ -7,6 +7,7 @@ import * as accountRepository from '../repositories/accountRepository';
 import {
   ApproveDTO,
   ShortcutAndroidTransactionDTO,
+  ShortcutTokenQuery,
   ShortcutTransactionDTO,
 } from '../schemas/shortcutSchemas';
 import * as shortcutService from '../services/shortcutService';
@@ -42,13 +43,11 @@ export const getShortcutStatus = asyncHandler(async (req: Request, res: Response
   return ApiResponse.ok(res, { connected: true, connectedAt });
 });
 
-export const getShortcutAndroidConnection = asyncHandler(
-  async (req: Request, res: Response) => {
-    const state = await shortcutService.getAndroidConnectionState(req.userId);
+export const getShortcutAndroidConnection = asyncHandler(async (req: Request, res: Response) => {
+  const state = await shortcutService.getAndroidConnectionState(req.userId);
 
-    return ApiResponse.ok(res, state);
-  }
-);
+  return ApiResponse.ok(res, state);
+});
 
 export const createShortcutAndroidToken = asyncHandler(async (req: Request, res: Response) => {
   const token = await shortcutService.issueAndroidToken(req.userId);
@@ -60,10 +59,7 @@ export const downloadShortcutMacro = asyncHandler(async (req: Request, res: Resp
   const macro = await shortcutService.generateAndroidMacro(req.userId);
 
   res.setHeader('Content-Type', 'application/octet-stream');
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="${shortcutService.MACRO_FILENAME}"`
-  );
+  res.setHeader('Content-Disposition', `attachment; filename="${shortcutService.MACRO_FILENAME}"`);
 
   return res.send(macro);
 });
@@ -75,7 +71,7 @@ export const revokeShortcut = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getShortcutToken = asyncHandler(async (req: Request, res: Response) => {
-  const code = req.query.code as string;
+  const { code } = req.validatedQuery as ShortcutTokenQuery;
   const token = await shortcutService.exchangeToken(code);
 
   if (token === null) {

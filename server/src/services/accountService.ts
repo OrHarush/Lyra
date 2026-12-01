@@ -7,6 +7,7 @@ import * as accountRepository from '../repositories/accountRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import * as analyticsService from './analyticsService';
 import { setBalanceCheckpoint, syncAccountBalance } from './balanceService';
+import { assertRefsBelongToWorkspace } from './workspaceRefsService';
 
 export const findAll = async (workspaceId: string) => {
   const accounts = await accountRepository.findMany(workspaceId);
@@ -28,11 +29,7 @@ export const getAccountById = async (id: string, workspaceId: string) => {
   return { ...account, balance: fromCents(account.balance) };
 };
 
-export const create = async (
-  data: CreateAccountDTO,
-  userId: string,
-  workspaceId: string
-) => {
+export const create = async (data: CreateAccountDTO, userId: string, workspaceId: string) => {
   const numOfAccounts = await accountRepository.countByWorkspace(workspaceId);
 
   const mapped: Omit<IAccount, '_id'> = {
@@ -141,9 +138,11 @@ export const deleteAccount = async (id: string, workspaceId: string, replacement
 
   if (txCount > 0) {
     if (replacementId) {
-      if (!mongoose.Types.ObjectId.isValid(replacementId)) {
+      if (replacementId === id) {
         throw ApiError.badRequest('Invalid replacement account ID');
       }
+
+      await assertRefsBelongToWorkspace(workspaceId, { accountIds: [replacementId] });
 
       await moveTransactions(workspaceId, id, replacementId);
     } else if (totalCount === 2) {

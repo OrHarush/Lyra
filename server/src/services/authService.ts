@@ -129,10 +129,12 @@ interface AcceptTermsParams {
   userAgent: string;
 }
 
+const toConsentLocale = (locale: string) => (locale.toLowerCase().startsWith('he') ? 'he' : 'en');
+
 export const acceptTermsService = async ({ userId, locale, ip, userAgent }: AcceptTermsParams) => {
   const result = await acceptTerms({
     userId,
-    locale,
+    locale: toConsentLocale(locale),
     ip,
     userAgent,
     version: CURRENT_TERMS_VERSION,

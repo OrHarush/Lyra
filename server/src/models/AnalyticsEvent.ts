@@ -32,6 +32,8 @@ export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 export interface IAnalyticsEvent {
   _id: string;
   event: AnalyticsEventType;
+  // Lets account deletion anonymize exactly this user's events; older events predate it.
+  userId?: Types.ObjectId | null;
   userName: string;
   userAvatar: string;
   createdAt: Date;
@@ -45,6 +47,12 @@ const AnalyticsEventSchema = new Schema<IAnalyticsEvent>(
       type: String,
       enum: ANALYTICS_EVENT_TYPES,
       required: true,
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
     },
     userName: {
       type: String,

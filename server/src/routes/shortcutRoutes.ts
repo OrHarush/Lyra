@@ -16,11 +16,12 @@ import {
 } from '../controllers/shortcutController';
 import { authMiddleware } from '../middlewares/authMiddleware';
 import { shortcutAuthMiddleware } from '../middlewares/shortcutAuthMiddleware';
-import { validateBody } from '../middlewares/validate';
+import { validateBody, validateQuery } from '../middlewares/validate';
 import { notificationIngestionRoutes } from '../notificationIngestion';
 import {
   ApproveSchema,
   ShortcutAndroidTransactionSchema,
+  ShortcutTokenQuerySchema,
   ShortcutTransactionSchema,
 } from '../schemas/shortcutSchemas';
 
@@ -31,7 +32,12 @@ router.post('/approve', authMiddleware, validateBody(ApproveSchema), approveShor
 router.get('/macro', authMiddleware, downloadShortcutMacro);
 router.post('/android/token', authMiddleware, createShortcutAndroidToken);
 router.get('/connection', authMiddleware, getShortcutAndroidConnection);
-router.get('/token', shortcutPollLimiter, getShortcutToken);
+router.get(
+  '/token',
+  shortcutPollLimiter,
+  validateQuery(ShortcutTokenQuerySchema),
+  getShortcutToken
+);
 router.get('/status', shortcutAuthMiddleware, getShortcutStatus);
 router.delete('/revoke', authMiddleware, revokeShortcut);
 router.get('/categories', shortcutAuthMiddleware, getShortcutCategories);

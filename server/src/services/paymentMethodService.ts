@@ -7,9 +7,9 @@ import { IPaymentMethod } from '../models/PaymentMethod';
 import * as paymentMethodRepository from '../repositories/paymentMethodRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import * as analyticsService from './analyticsService';
+import { assertRefsBelongToWorkspace } from './workspaceRefsService';
 
-export const findAll = async (workspaceId: string) =>
-  paymentMethodRepository.findMany(workspaceId);
+export const findAll = async (workspaceId: string) => paymentMethodRepository.findMany(workspaceId);
 
 export const getById = async (id: string, workspaceId: string) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -174,9 +174,11 @@ export const deleteById = async (id: string, workspaceId: string, replacementId?
 
   if (txCount > 0) {
     if (replacementId) {
-      if (!mongoose.Types.ObjectId.isValid(replacementId)) {
+      if (replacementId === id) {
         throw ApiError.badRequest('Invalid replacement payment method ID');
       }
+
+      await assertRefsBelongToWorkspace(workspaceId, { paymentMethodIds: [replacementId] });
 
       await transactionRepository.reassignPaymentMethod(workspaceId, id, replacementId);
     } else if (totalCount === 2) {
