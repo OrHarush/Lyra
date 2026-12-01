@@ -36,7 +36,6 @@ const UserActivityEventSchema = new Schema<IUserActivityEvent>(
       type: Date,
       required: true,
       default: () => new Date(),
-      index: true,
     },
   },
   {
