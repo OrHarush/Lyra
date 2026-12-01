@@ -67,7 +67,8 @@
     "updateSuccess": "Category updated successfully",
     "updateError": "Failed to update category",
     "deleteSuccess": "Category deleted successfully",
-    "deleteError": "Failed to delete category"
+    "deleteError": "Failed to delete category",
+    "deleteHasTransactions": "This category has transactions. Move or delete them first, then try again."
   },
   "defaults": {
     "salary": "Salary",

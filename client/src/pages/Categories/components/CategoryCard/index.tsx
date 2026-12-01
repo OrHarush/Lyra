@@ -11,6 +11,7 @@ import { queryKeys } from '@/constants/queryKeys';
 import { API_ROUTES } from '@/constants/Routes';
 import { useCategoryName } from '@/hooks/entities/useCategoryName';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { extractApiErrorCode } from '@/pages/Goals/components/dialogs/goalDialogShared';
 import { useSnackbar } from '@/providers/SnackbarProvider';
 import { CategoryDto } from '@/types/Category';
 
@@ -36,7 +37,9 @@ const CategoryCard = ({ category, selectCategory }: CategoryCardProps) => {
         alertSuccess(t('messages.deleteSuccess'));
       },
       onError: err => {
-        alertError(t('messages.deleteError'));
+        const hasTransactions = extractApiErrorCode(err) === 'CATEGORY_HAS_TRANSACTIONS';
+
+        alertError(t(hasTransactions ? 'messages.deleteHasTransactions' : 'messages.deleteError'));
         console.error('❌ Failed to delete category', err);
       },
     },

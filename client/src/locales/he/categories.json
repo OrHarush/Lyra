@@ -67,7 +67,8 @@
     "updateSuccess": "הקטגוריה עודכנה בהצלחה",
     "updateError": "עדכון הקטגוריה נכשל",
     "deleteSuccess": "הקטגוריה נמחקה בהצלחה",
-    "deleteError": "מחיקת הקטגוריה נכשלה"
+    "deleteError": "מחיקת הקטגוריה נכשלה",
+    "deleteHasTransactions": "בקטגוריה זו יש עסקאות. יש להעביר או למחוק אותן ואז לנסות שוב."
   },
   "defaults": {
     "salary": "משכורת",
