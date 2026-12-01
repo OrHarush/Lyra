@@ -1,5 +1,5 @@
 import YahooFinance from 'yahoo-finance2';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { normalizeCurrency, normalizePrice } from '../../src/services/investments/marketData/currencyNormalization';
 import { YahooMarketDataProvider } from '../../src/services/investments/marketData/YahooMarketDataProvider';
@@ -9,8 +9,16 @@ const fakeYahoo = (overrides: Record<string, unknown>) =>
 
 const bar = (date: string, close: number) => ({ date: new Date(`${date}T08:00:00Z`), close });
 
-const refuseCrumb = async () => {
-  throw new Error('Failed to get crumb, status 429');
+const chartOf = (metaBySymbol: Record<string, object>) => async (symbol: string) => {
+  if (!metaBySymbol[symbol]) {
+    throw new Error('No data found, symbol may be delisted');
+  }
+
+  return { meta: metaBySymbol[symbol], quotes: [] };
+};
+
+const rateLimited = async () => {
+  throw new Error('Too Many Requests');
 };
 
 describe('currency normalization', () => {
@@ -24,26 +32,34 @@ describe('currency normalization', () => {
 });
 
 describe('YahooMarketDataProvider', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('divides TASE quotes by 100 and reports ILS, but not dollar quotes', async () => {
     const provider = new YahooMarketDataProvider(
       fakeYahoo({
-        quote: async () => [
-          {
-            symbol: 'KSM-F80.TA',
+        chart: chartOf({
+          'KSM-F80.TA': {
             regularMarketPrice: 26300,
             currency: 'ILA',
             regularMarketTime: new Date('2026-11-20T11:32:03Z'),
             longName: 'KSM S&P',
           },
-          { symbol: 'VOO', regularMarketPrice: 610.5, currency: 'USD' },
-          { symbol: 'USDILS=X', regularMarketPrice: 3.355, currency: 'ILS' },
-        ],
+          VOO: { regularMarketPrice: 610.5, currency: 'USD' },
+          'USDILS=X': { regularMarketPrice: 3.355, currency: 'ILS' },
+        }),
       })
     );
 
     const quotes = await provider.getQuotes(['KSM-F80.TA', 'VOO', 'USDILS=X']);
 
-    expect(quotes['KSM-F80.TA']).toMatchObject({ price: 263, currency: 'ILS' });
+    expect(quotes['KSM-F80.TA']).toEqual({
+      price: 263,
+      currency: 'ILS',
+      asOf: '2026-11-20T11:32:03.000Z',
+      name: 'KSM S&P',
+    });
     expect(quotes.VOO).toMatchObject({ price: 610.5, currency: 'USD' });
     expect(quotes['USDILS=X']).toMatchObject({ price: 3.355, currency: 'ILS' });
   });
@@ -87,7 +103,7 @@ describe('YahooMarketDataProvider', () => {
             { symbol: 'AAPL.XX', quoteType: 'OPTION' },
           ],
         }),
-        quote: async () => [{ symbol: 'IS-FF701.TA', regularMarketPrice: 501600, currency: 'ILA' }],
+        chart: chartOf({ 'IS-FF701.TA': { regularMarketPrice: 501600, currency: 'ILA' } }),
       })
     );
 
@@ -98,84 +114,23 @@ describe('YahooMarketDataProvider', () => {
     ]);
   });
 
-  it('maps a Yahoo failure to a market data error', async () => {
+  it('leaves out only the symbols Yahoo does not know', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const provider = new YahooMarketDataProvider(
-      fakeYahoo({ quote: refuseCrumb, chart: refuseCrumb })
+      fakeYahoo({ chart: chartOf({ VOO: { regularMarketPrice: 610.5, currency: 'USD' } }) })
     );
+
+    await expect(provider.getQuotes(['GONE', 'VOO'])).resolves.toHaveProperty('VOO');
+    await expect(provider.getQuotes(['GONE'])).resolves.toEqual({});
+  });
+
+  it("maps a Yahoo failure to a market data error and logs Yahoo's own reason", async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const provider = new YahooMarketDataProvider(fakeYahoo({ chart: rateLimited }));
 
     await expect(provider.getQuotes(['VOO'])).rejects.toMatchObject({ kind: 'upstream' });
-  });
-});
-
-describe('YahooMarketDataProvider when the quote endpoint is refused', () => {
-  const chartMeta: Record<string, object> = {
-    'KSM-F80.TA': {
-      currency: 'ILA',
-      regularMarketPrice: 26300,
-      regularMarketTime: new Date('2026-11-20T11:32:03Z'),
-      longName: 'KSM S&P',
-    },
-    VOO: { currency: 'USD', regularMarketPrice: 610.5 },
-  };
-  const chart = async (symbol: string) => {
-    if (!chartMeta[symbol]) {
-      throw new Error('No data found, symbol may be delisted');
-    }
-
-    return { meta: chartMeta[symbol], quotes: [] };
-  };
-
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('prices symbols from the chart, still converting agorot to shekels', async () => {
-    const provider = new YahooMarketDataProvider(fakeYahoo({ quote: refuseCrumb, chart }));
-
-    const quotes = await provider.getQuotes(['KSM-F80.TA', 'VOO']);
-
-    expect(quotes['KSM-F80.TA']).toEqual({
-      price: 263,
-      currency: 'ILS',
-      asOf: '2026-11-20T11:32:03.000Z',
-      name: 'KSM S&P',
-    });
-    expect(quotes.VOO).toMatchObject({ price: 610.5, currency: 'USD' });
-  });
-
-  it('leaves out only the symbols the chart cannot price', async () => {
-    const provider = new YahooMarketDataProvider(fakeYahoo({ quote: refuseCrumb, chart }));
-
-    const quotes = await provider.getQuotes(['GONE', 'VOO']);
-
-    expect(Object.keys(quotes)).toEqual(['VOO']);
-  });
-
-  it('still offers dollar funds in search results', async () => {
-    const provider = new YahooMarketDataProvider(
-      fakeYahoo({
-        search: async () => ({ quotes: [{ symbol: 'VOO', quoteType: 'ETF' }] }),
-        quote: refuseCrumb,
-        chart,
-      })
-    );
-
-    const results = await provider.searchSymbols('voo');
-
-    expect(results).toMatchObject([{ symbol: 'VOO', currency: 'USD' }]);
-  });
-
-  it("logs Yahoo's own reason", async () => {
-    const provider = new YahooMarketDataProvider(fakeYahoo({ quote: refuseCrumb, chart }));
-
-    await provider.getQuotes(['VOO']);
-
-    expect(console.error).toHaveBeenCalledWith(
-      '[market-data] Yahoo quote failed: Error: Failed to get crumb, status 429'
+    expect(log).toHaveBeenCalledWith(
+      '[market-data] Yahoo chart VOO failed: Error: Too Many Requests'
     );
   });
 });

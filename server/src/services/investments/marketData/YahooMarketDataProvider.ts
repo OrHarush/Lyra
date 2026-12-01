@@ -13,8 +13,9 @@ import {
 type YahooClient = InstanceType<typeof YahooFinance>;
 
 const REQUEST_TIMEOUT_MS = 5000;
-const QUOTE_FALLBACK_LOOKBACK_DAYS = 7;
+const QUOTE_LOOKBACK_DAYS = 7;
 const SUPPORTED_TYPES = new Set(['ETF', 'EQUITY']);
+const UNKNOWN_SYMBOL_REASON = 'No data found';
 
 const withTimeout = <T>(request: Promise<T>): Promise<T> => {
   let timer: NodeJS.Timeout;
@@ -31,6 +32,10 @@ const withTimeout = <T>(request: Promise<T>): Promise<T> => {
 const toMarketDataError = (error: unknown) => {
   if (error instanceof MarketDataError) {
     return error;
+  }
+
+  if (error instanceof Error && error.message.includes(UNKNOWN_SYMBOL_REASON)) {
+    return new MarketDataError('notFound', 'Market data provider does not know the symbol');
   }
 
   return new MarketDataError('upstream', 'Market data provider failed');
@@ -53,7 +58,7 @@ const guarded = async <T>(operation: string, request: () => Promise<T>) => {
   }
 };
 
-interface RawQuote {
+interface ChartMeta {
   regularMarketPrice?: number;
   currency?: string;
   regularMarketTime?: Date;
@@ -61,27 +66,33 @@ interface RawQuote {
   shortName?: string;
 }
 
-const toQuote = (raw: RawQuote): Quote | null => {
-  if (typeof raw.regularMarketPrice !== 'number' || !raw.currency) {
+const toQuote = (meta: ChartMeta): Quote | null => {
+  if (typeof meta.regularMarketPrice !== 'number' || !meta.currency) {
     return null;
   }
 
   return {
-    price: normalizePrice(raw.regularMarketPrice, raw.currency),
-    currency: normalizeCurrency(raw.currency),
-    asOf: (raw.regularMarketTime ?? new Date()).toISOString(),
-    name: raw.longName ?? raw.shortName ?? undefined,
+    price: normalizePrice(meta.regularMarketPrice, meta.currency),
+    currency: normalizeCurrency(meta.currency),
+    asOf: (meta.regularMarketTime ?? new Date()).toISOString(),
+    name: meta.longName ?? meta.shortName ?? undefined,
   };
 };
 
-const toQuotesBySymbol = (entries: (readonly [string, RawQuote])[]) =>
-  Object.fromEntries(
-    entries.flatMap(([symbol, raw]) => {
-      const quote = toQuote(raw);
+// One unknown symbol must not hide the others, but a batch lost entirely to errors is an outage.
+const rejectIfOutage = (settled: PromiseSettledResult<unknown>[]) => {
+  if (settled.some(result => result.status === 'fulfilled')) {
+    return;
+  }
 
-      return quote ? [[symbol, quote] as const] : [];
-    })
-  );
+  const outage = settled
+    .map(result => (result as PromiseRejectedResult).reason as MarketDataError)
+    .find(error => error.kind !== 'notFound');
+
+  if (outage) {
+    throw outage;
+  }
+};
 
 // Yahoo stamps daily bars at the exchange's local open; formatting in that zone keeps the calendar day right.
 const toExchangeDate = (instant: Date, timeZone: string) =>
@@ -121,13 +132,25 @@ export class YahooMarketDataProvider implements MarketDataProvider {
     }));
   }
 
+  // Built on chart rather than quote: quote needs a crumb that Yahoo rate-limits for hosted servers.
   async getQuotes(symbols: string[]): Promise<Record<string, Quote>> {
-    if (symbols.length === 0) {
-      return {};
-    }
+    const today = todayIso(new Date());
+    const from = addDaysIso(today, -QUOTE_LOOKBACK_DAYS);
+    const settled = await Promise.allSettled(
+      symbols.map(async symbol => {
+        const chart = await this.fetchDailyChart(symbol, from, today);
 
-    // Yahoo's quote endpoint needs a cookie and crumb that it can refuse to hosted servers; chart needs neither.
-    return this.getLiveQuotes(symbols).catch(() => this.getChartQuotes(symbols));
+        return toQuote(chart.meta);
+      })
+    );
+
+    rejectIfOutage(settled);
+
+    return Object.fromEntries(
+      settled.flatMap((result, index) =>
+        result.status === 'fulfilled' && result.value ? [[symbols[index], result.value]] : []
+      )
+    );
   }
 
   async getDailyCloses(symbol: string, from: string, to: string): Promise<DailyClose[]> {
@@ -145,34 +168,6 @@ export class YahooMarketDataProvider implements MarketDataProvider {
           ]
         : []
     );
-  }
-
-  private async getLiveQuotes(symbols: string[]) {
-    const results = await guarded('quote', () => this.yahoo.quote(symbols));
-
-    return toQuotesBySymbol(
-      results.map(result => [String(result.symbol), result as RawQuote] as const)
-    );
-  }
-
-  // One unknown symbol must not hide the others, but an empty-handed batch is an outage.
-  private async getChartQuotes(symbols: string[]) {
-    const today = todayIso(new Date());
-    const from = addDaysIso(today, -QUOTE_FALLBACK_LOOKBACK_DAYS);
-    const settled = await Promise.allSettled(
-      symbols.map(async symbol => {
-        const chart = await this.fetchDailyChart(symbol, from, today);
-
-        return [symbol, chart.meta] as const;
-      })
-    );
-    const loaded = settled.flatMap(result => (result.status === 'fulfilled' ? [result.value] : []));
-
-    if (loaded.length === 0) {
-      throw toMarketDataError((settled[0] as PromiseRejectedResult).reason);
-    }
-
-    return toQuotesBySymbol(loaded);
   }
 
   private fetchDailyChart(symbol: string, from: string, to: string) {
