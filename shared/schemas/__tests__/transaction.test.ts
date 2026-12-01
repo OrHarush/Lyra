@@ -1,141 +1,93 @@
-import { describe, expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { CreateTransactionSchema } from '../transaction';
+import { CreateTransactionSchema, TransactionFormSchema } from '../transaction';
 
-const validId = '507f1f77bcf86cd799439011';
+const accountId = '507f1f77bcf86cd799439011';
 const otherId = '507f1f77bcf86cd799439012';
 
+const validExpense = {
+  type: 'Expense',
+  name: 'Groceries',
+  amount: 50,
+  date: '2024-01-15',
+  accountId,
+  categoryId: otherId,
+};
+
+const validTransfer = {
+  type: 'Transfer',
+  amount: 200,
+  date: '2024-01-15',
+  fromAccountId: accountId,
+  toAccountId: otherId,
+};
+
+const isValid = (payload: object) => CreateTransactionSchema.safeParse(payload).success;
+
 describe('CreateTransactionSchema — Expense', () => {
-  it('accepts valid Expense with accountId, categoryId, date', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 50,
-        recurrence: 'None',
-        date: '2024-01-15',
-        accountId: validId,
-        categoryId: otherId,
-      }).success
-    ).toBe(true);
+  it('accepts a valid Expense with name, accountId, categoryId and date', () => {
+    expect(isValid(validExpense)).toBe(true);
+  });
+
+  it('rejects Expense missing name', () => {
+    expect(isValid({ ...validExpense, name: undefined })).toBe(false);
   });
 
   it('rejects Expense missing accountId', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 50,
-        recurrence: 'None',
-        date: '2024-01-15',
-        categoryId: otherId,
-      }).success
-    ).toBe(false);
+    expect(isValid({ ...validExpense, accountId: undefined })).toBe(false);
   });
 
   it('rejects Expense missing categoryId', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 50,
-        recurrence: 'None',
-        date: '2024-01-15',
-        accountId: validId,
-      }).success
-    ).toBe(false);
+    expect(isValid({ ...validExpense, categoryId: undefined })).toBe(false);
+  });
+
+  it('rejects Expense missing date', () => {
+    expect(isValid({ ...validExpense, date: undefined })).toBe(false);
   });
 
   it('rejects amount = 0', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 0,
-        recurrence: 'None',
-        date: '2024-01-15',
-        accountId: validId,
-        categoryId: otherId,
-      }).success
-    ).toBe(false);
+    expect(isValid({ ...validExpense, amount: 0 })).toBe(false);
   });
 });
 
 describe('CreateTransactionSchema — Transfer', () => {
-  it('accepts valid Transfer with fromAccountId and toAccountId', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Transfer',
-        amount: 200,
-        recurrence: 'None',
-        date: '2024-01-15',
-        fromAccountId: validId,
-        toAccountId: otherId,
-      }).success
-    ).toBe(true);
+  it('accepts a valid Transfer with fromAccountId and toAccountId', () => {
+    expect(isValid(validTransfer)).toBe(true);
   });
 
-  it('rejects Transfer with same fromAccountId and toAccountId', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Transfer',
-        amount: 200,
-        recurrence: 'None',
-        date: '2024-01-15',
-        fromAccountId: validId,
-        toAccountId: validId,
-      }).success
-    ).toBe(false);
+  it('rejects Transfer with the same fromAccountId and toAccountId', () => {
+    expect(isValid({ ...validTransfer, toAccountId: accountId })).toBe(false);
   });
 
-  it('rejects Transfer with categoryId present', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Transfer',
-        amount: 200,
-        recurrence: 'None',
-        date: '2024-01-15',
-        fromAccountId: validId,
-        toAccountId: otherId,
-        categoryId: validId,
-      }).success
-    ).toBe(false);
+  it('rejects Transfer with a categoryId', () => {
+    expect(isValid({ ...validTransfer, categoryId: accountId })).toBe(false);
   });
 });
 
-describe('CreateTransactionSchema — Recurring', () => {
-  it('accepts valid recurring Expense with startDate', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 100,
-        recurrence: 'Monthly',
-        startDate: '2024-01-01',
-        accountId: validId,
-        categoryId: otherId,
-      }).success
-    ).toBe(true);
+const validRecurringForm = {
+  type: 'Expense',
+  name: 'Rent',
+  amount: 100,
+  recurrence: 'Monthly',
+  startDate: '2024-01-01',
+  account: accountId,
+  category: otherId,
+};
+
+const isValidForm = (payload: object) => TransactionFormSchema.safeParse(payload).success;
+
+describe('TransactionFormSchema — Recurring', () => {
+  it('accepts a valid recurring Expense with startDate', () => {
+    expect(isValidForm(validRecurringForm)).toBe(true);
   });
 
   it('rejects recurring Expense missing startDate', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 100,
-        recurrence: 'Monthly',
-        accountId: validId,
-        categoryId: otherId,
-      }).success
-    ).toBe(false);
+    expect(isValidForm({ ...validRecurringForm, startDate: undefined })).toBe(false);
   });
 
   it('rejects endDate before startDate', () => {
-    expect(
-      CreateTransactionSchema.safeParse({
-        type: 'Expense',
-        amount: 100,
-        recurrence: 'Monthly',
-        startDate: '2024-06-01',
-        endDate: '2024-01-01',
-        accountId: validId,
-        categoryId: otherId,
-      }).success
-    ).toBe(false);
+    expect(isValidForm({ ...validRecurringForm, startDate: '2024-06-01', endDate: '2024-01-01' })).toBe(
+      false
+    );
   });
 });

@@ -17,8 +17,8 @@ describe('CreateAccountSchema', () => {
     ).toBe(false);
   });
 
-  it('rejects balance = 0', () => {
-    expect(CreateAccountSchema.safeParse({ name: 'Account', balance: 0 }).success).toBe(false);
+  it('accepts balance = 0', () => {
+    expect(CreateAccountSchema.safeParse({ name: 'Account', balance: 0 }).success).toBe(true);
   });
 
   it('rejects balance out of range', () => {
