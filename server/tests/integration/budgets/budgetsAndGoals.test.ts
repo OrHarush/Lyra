@@ -80,8 +80,7 @@ describe('budgets', () => {
     expect(res.status).toBe(400);
   });
 
-  // The budget service never checks that the category belongs to the caller's workspace.
-  it.fails('rejects a budget for a category of another workspace', async () => {
+  it('rejects a budget for a category of another workspace', async () => {
     const world = await createWorld();
     const stranger = await createWorld();
     const res = await asUser(world.id).post(

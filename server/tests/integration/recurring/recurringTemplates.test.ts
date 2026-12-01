@@ -335,8 +335,8 @@ describe('changing one occurrence versus the series', () => {
   });
 
   // The split only sends what changed, but validation demands a payment method, so the call is
-  // rejected with 400. By then the old series was already cut short, leaving a gap in the history.
-  it.fails('a rejected split leaves the original series untouched', async () => {
+  // rejected with 400. The old series must not be cut short before that check runs.
+  it('a rejected split leaves the original series untouched', async () => {
     const world = await createWorld();
     const res = await createWithTransactions(world);
     const oldId = res.body.data.template._id;

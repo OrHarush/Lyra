@@ -136,9 +136,7 @@ describe('validation', () => {
     expect(res.status).toBe(400);
   });
 
-  // The service checks the category against the workspace but never the account, so a
-  // transaction can be written onto (and move the balance of) a stranger's account.
-  it.fails('rejects an account from another workspace', async () => {
+  it('rejects an account from another workspace', async () => {
     const world = await createWorld();
     const stranger = await createWorld();
     const res = await create(world, { accountId: stranger.accountId });
