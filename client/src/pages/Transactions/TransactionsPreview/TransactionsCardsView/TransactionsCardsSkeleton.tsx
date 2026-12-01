@@ -1,70 +1,34 @@
-import { Paper, Skeleton } from '@mui/material';
+import { Skeleton } from '@mui/material';
 
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
+import {
+  CARD_HEIGHT,
+  getDayCardStyle,
+} from '@/pages/Transactions/TransactionsPreview/TransactionsCardsView/styles';
 
-const TransactionCardSkeleton = () => (
-  <Column spacing={1}>
-    <Column>
-      {Array.from({ length: 6 }).map((_, index) => (
-        <Paper
-          key={index}
-          sx={{
-            height: '76px',
-            p: '14px 20px',
-            borderRadius: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            position: 'relative',
-            boxShadow: 'none',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            '&:first-of-type': {
-              borderTopLeftRadius: '12px',
-              borderTopRightRadius: '12px',
-            },
-            '&:last-of-type': {
-              borderBottomLeftRadius: '12px',
-              borderBottomRightRadius: '12px',
-              borderBottom: 'none',
-            },
-          }}
-        >
-          <Column
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: '8px',
-              backgroundColor: 'action.selected',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Skeleton variant="circular" width={20} height={20} />
-          </Column>
-          <Column sx={{ flex: 1, minWidth: 0 }}>
-            <Row justifyContent="space-between" alignItems="center" mb={0.5}>
-              <Skeleton variant="text" width={70} height={20} />
-              <Skeleton variant="text" width={50} height={20} />
+const SKELETON_ROWS_PER_DAY = [1, 2, 3];
+
+const TransactionsCardsSkeleton = () => (
+  <Column overflow="hidden">
+    {SKELETON_ROWS_PER_DAY.map(rowCount => (
+      <Column key={rowCount}>
+        <Skeleton variant="text" width={90} sx={{ mx: 1, mt: 1.5, mb: 0.75 }} />
+        <Column sx={getDayCardStyle()}>
+          {Array.from({ length: rowCount }).map((_, index) => (
+            <Row key={index} alignItems="center" sx={{ height: CARD_HEIGHT, px: 1.5, gap: 1.5 }}>
+              <Skeleton variant="rounded" width={40} height={40} sx={{ flexShrink: 0 }} />
+              <Column flex={1}>
+                <Skeleton variant="text" width="45%" />
+                <Skeleton variant="text" width="30%" />
+              </Column>
+              <Skeleton variant="text" width={56} />
             </Row>
-            <Row justifyContent="space-between">
-              <Skeleton variant="text" width="30%" height={16} />
-              <Skeleton variant="text" width="20%" height={16} />
-            </Row>
-          </Column>
-          <Row spacing={1}>
-            <Skeleton variant="circular" width={28} height={28} />
-            <Skeleton variant="circular" width={28} height={28} />
-          </Row>
-        </Paper>
-      ))}
-    </Column>
+          ))}
+        </Column>
+      </Column>
+    ))}
   </Column>
 );
 
-export default TransactionCardSkeleton;
+export default TransactionsCardsSkeleton;

@@ -1,6 +1,6 @@
 import CheckIcon from '@mui/icons-material/Check';
 import LaunchIcon from '@mui/icons-material/Launch';
-import { Chip, IconButton, TableCell, TableRow, Tooltip, Typography, alpha } from '@mui/material';
+import { alpha,Chip, IconButton, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 import { ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,7 @@ import type { GhostContributionDto } from '@/types/Goal';
 interface GhostTransactionRowProps {
   ghost: GhostContributionDto;
   color: string;
+  hasMultipleAccounts: boolean;
   onLogContribution: (ghost: GhostContributionDto) => void;
   onOpenDialog: (ghost: GhostContributionDto) => void;
 }
@@ -27,6 +28,7 @@ const resolveIcon = (icon?: string | null): ElementType =>
 const GhostTransactionRow = ({
   ghost,
   color,
+  hasMultipleAccounts,
   onLogContribution,
   onOpenDialog,
 }: GhostTransactionRowProps) => {
@@ -97,6 +99,9 @@ const GhostTransactionRow = ({
           <Typography variant="body2" sx={{ fontStyle: 'italic' }} noWrap>
             {t('ghosts.plannedLabel')}
           </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>
+            {ghost.satisfied ? t('ghosts.satisfiedDate') : t('ghosts.dueEndOfMonth')}
+          </Typography>
           {renderNameMeta()}
         </Column>
       </TableCell>
@@ -120,7 +125,7 @@ const GhostTransactionRow = ({
           label={ghost.goalName}
           variant="outlined"
           sx={{
-            width: '160px',
+            maxWidth: '100%',
             height: '36px',
             justifyContent: 'flex-start',
             textAlign: 'left',
@@ -132,26 +137,14 @@ const GhostTransactionRow = ({
           }}
         />
       </TableCell>
-      <TableCell align="left">
-        <Typography variant="body2" color="text.disabled">
-          {DASH}
-        </Typography>
-      </TableCell>
-      <TableCell align="left">
-        <Typography variant="body2" color="text.disabled">
-          {DASH}
-        </Typography>
-      </TableCell>
-      <TableCell align="left">
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontStyle: 'italic' }}
-          noWrap
-        >
-          {ghost.satisfied ? t('ghosts.satisfiedDate') : t('ghosts.dueEndOfMonth')}
-        </Typography>
-      </TableCell>
+      {hasMultipleAccounts && (
+        <TableCell>
+          <Typography variant="body2" color="text.disabled">
+            {DASH}
+          </Typography>
+        </TableCell>
+      )}
+      <TableCell />
       <TableCell align="center">
         <Row justifyContent="center" spacing={0.5}>
           <Tooltip title={t('ghosts.actions.logContribution')}>

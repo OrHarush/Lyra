@@ -10,12 +10,9 @@ import {
 
 import {
   ExpandedTransactionDto,
-  SortableColumn,
-  SortOrder,
   TransactionDto,
   TransactionTotalsDto,
 } from '@/types/Transaction';
-import { PAYMENT_TYPE_LOCALE_KEY } from '@/utils/entities/paymentMethod';
 
 const buildTransactionPayload = (data: TransactionFormValues) => {
   const base = {
@@ -125,72 +122,12 @@ export const getTransactionDisplayDate = (tx: ExpandedTransactionDto) => tx.date
 export const isTransactionNeedsReview = (tx: TransactionDto): boolean =>
   (tx.source === 'google_pay' || tx.source === 'apple_pay') && !tx.reviewedAt;
 
-const getSortValue = (tx: ExpandedTransactionDto, column: SortableColumn): string | number => {
-  switch (column) {
-    case 'name':
-      return tx.name?.toLowerCase() ?? '';
-    case 'amount':
-      return tx.amount;
-    case 'category':
-      return tx.category?.name?.toLowerCase() ?? '';
-    case 'account':
-      return tx.account?.name?.toLowerCase() ?? '';
-    case 'paymentMethod':
-      return (
-        tx.paymentMethod?.name ||
-        PAYMENT_TYPE_LOCALE_KEY[tx.paymentMethod?.type] ||
-        ''
-      ).toLowerCase();
-    case 'date':
-      return tx.date ?? '';
-  }
-};
-
-export const compareTransactions = (
-  a: TransactionDto,
-  b: TransactionDto,
-  order: SortOrder,
-  orderBy: SortableColumn
-): number => {
-  const aVal = getSortValue(a, orderBy);
-  const bVal = getSortValue(b, orderBy);
-
-  if (aVal < bVal) {
-    return order === 'asc' ? -1 : 1;
-  }
-
-  if (aVal > bVal) {
-    return order === 'asc' ? 1 : -1;
-  }
-
-  return 0;
-};
-
 export const getTransactionAmountColor = (tx: TransactionDto): 'error.main' | 'success.main' => {
   if (tx.type === 'Transfer') {
     return tx.account?._id === tx.fromAccount?._id ? 'error.main' : 'success.main';
   }
 
   return tx.type === 'Expense' ? 'error.main' : 'success.main';
-};
-
-export interface TransactionDayGroup {
-  date: string;
-  transactions: ExpandedTransactionDto[];
-}
-
-export const groupTransactionsByDay = (
-  transactions: ExpandedTransactionDto[]
-): TransactionDayGroup[] => {
-  const groups = new Map<string, ExpandedTransactionDto[]>();
-
-  transactions.forEach(tx => {
-    const day = getTransactionDisplayDate(tx).split('T')[0];
-
-    groups.set(day, [...(groups.get(day) ?? []), tx]);
-  });
-
-  return [...groups].map(([date, dayTransactions]) => ({ date, transactions: dayTransactions }));
 };
 
 export const sumLoadedTransactions = (transactions: TransactionDto[]): TransactionTotalsDto =>

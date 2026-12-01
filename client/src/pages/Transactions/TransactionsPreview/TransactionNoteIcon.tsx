@@ -42,7 +42,13 @@ const TransactionNoteIcon = ({ note }: TransactionNoteIconProps) => {
       >
         <Box
           component="span"
-          sx={{ display: 'inline-flex', cursor: 'pointer' }}
+          sx={{
+            display: 'inline-flex',
+            cursor: 'pointer',
+            position: 'relative',
+            // Widens the 16px icon to a 44px touch target without moving the row content.
+            '&::after': { content: '""', position: 'absolute', inset: -14 },
+          }}
           onClick={e => {
             e.stopPropagation();
             setOpen(prev => !prev);

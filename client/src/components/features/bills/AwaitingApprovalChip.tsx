@@ -38,7 +38,14 @@ const AwaitingApprovalChip = ({ transaction }: AwaitingApprovalChipProps) => {
       size="small"
       color="warning"
       onClick={approveFromRow}
-      sx={{ fontSize: '0.7rem', height: 22, flexShrink: 0 }}
+      sx={{
+        fontSize: '0.7rem',
+        height: 22,
+        flexShrink: 0,
+        // Extends the touch target to 44px tall without growing the chip.
+        position: 'relative',
+        '&::after': { content: '""', position: 'absolute', inset: '-11px 0' },
+      }}
     />
   );
 };

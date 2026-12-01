@@ -2,28 +2,27 @@ import { Table, TableContainer, TablePagination } from '@mui/material';
 import { ChangeEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import EntityError from '@/components/entities/EntityError';
 import CreateTransactionDialog from '@/components/features/transactions/CreateTransactionDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import UndoSnackbar from '@/components/shared/ui/UndoSnackbar';
 import { useGhosts } from '@/hooks/entities/useGoals';
 import { formatGoalAmount } from '@/pages/Goals/utils/goalFormatters';
 import { useTransactionPageData } from '@/pages/Transactions/TransactionPageDataProvider';
+import TransactionsError from '@/pages/Transactions/TransactionsPreview/TransactionsError';
+import { getTableStyle } from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/styles';
 import TransactionTableBody from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionsTableBody/TransactionTableBody';
 import TransactionsTableSkeleton from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionsTableSkeleton';
 import TransactionTableHeaders from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionTableHeaders';
 import { useGhostQuickContribute } from '@/pages/Transactions/TransactionsPreview/useGhostQuickContribute';
+import { useTransactionDayGroups } from '@/pages/Transactions/useTransactionDayGroups';
+import { useTransactionListColumns } from '@/pages/Transactions/useTransactionListColumns';
 import { useTransactionsPageQuery } from '@/pages/Transactions/useTransactionsPageQuery';
 import type { GhostContributionDto } from '@/types/Goal';
-import { SortableColumn, SortOrder } from '@/types/Transaction';
-import { compareTransactions } from '@/utils/entities/transaction';
 
 const TransactionsTableView = () => {
   const { t } = useTranslation('transactions');
   const { t: tGoals } = useTranslation('goals');
   const { t: tCommon } = useTranslation('common');
-  const [order, setOrder] = useState<SortOrder>('desc');
-  const [orderBy, setOrderBy] = useState<SortableColumn>('date');
   const [dialogGhost, setDialogGhost] = useState<GhostContributionDto | null>(null);
   const { selectedMonth, page, setPage, pageSize, setPageSize } = useTransactionPageData();
   const selectedYearMonth = useMemo(() => selectedMonth.format('YYYY-MM'), [selectedMonth]);
@@ -40,15 +39,8 @@ const TransactionsTableView = () => {
     defaultPaymentMethodId,
   } = useGhostQuickContribute();
 
-  const sortedTransactions = useMemo(
-    () => [...transactions].sort((a, b) => compareTransactions(a, b, order, orderBy)),
-    [transactions, order, orderBy]
-  );
-
-  const handleSort = (column: SortableColumn) => {
-    setOrder(prev => (orderBy === column && prev === 'asc' ? 'desc' : 'asc'));
-    setOrderBy(column);
-  };
+  const dayGroups = useTransactionDayGroups(transactions);
+  const columns = useTransactionListColumns();
 
   const handleChangePage = (_: unknown, newPage: number) => setPage(newPage + 1);
 
@@ -60,11 +52,11 @@ const TransactionsTableView = () => {
   const closeGhostDialog = () => setDialogGhost(null);
 
   if (isLoading) {
-    return <TransactionsTableSkeleton />;
+    return <TransactionsTableSkeleton hasMultipleAccounts={columns.hasMultipleAccounts} />;
   }
 
   if (error) {
-    return <EntityError entityName={'transactions'} refetch={refetch} />;
+    return <TransactionsError refetch={refetch} />;
   }
 
   return (
@@ -74,26 +66,12 @@ const TransactionsTableView = () => {
           <Table
             stickyHeader
             aria-label="transactions table"
-            sx={{
-              height: sortedTransactions.length === 0 ? '100%' : 'auto',
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-              '& th': {
-                backgroundColor: 'background.paper',
-                fontWeight: 600,
-                color: 'text.primary',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              },
-              '& td': {
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              },
-            }}
+            sx={getTableStyle(dayGroups.length === 0)}
           >
-            <TransactionTableHeaders order={order} orderBy={orderBy} onSort={handleSort} />
+            <TransactionTableHeaders hasMultipleAccounts={columns.hasMultipleAccounts} />
             <TransactionTableBody
-              transactions={sortedTransactions}
+              dayGroups={dayGroups}
+              columns={columns}
               ghosts={ghosts}
               onLogContribution={contribute}
               onOpenGhostDialog={openGhostDialog}

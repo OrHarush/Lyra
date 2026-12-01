@@ -1,5 +1,5 @@
 import { Paper } from '@mui/material';
-import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
 import Column from '@/components/shared/layout/containers/Column';
 import PageLayout from '@/components/shared/layout/page/PageLayout';
@@ -26,32 +26,18 @@ interface TransactionsBodyProps {
 
 const TransactionsBody = ({ openCreateDialog }: TransactionsBodyProps) => {
   const isSmallScreen = useIsSmallScreen();
-  const {
-    selectedMonth,
-    selectedCategoryIds,
-    selectedAccountIds,
-    selectedPaymentMethodIds,
-    selectedType,
-  } = useTransactionPageData();
-  const { control } = useFormContext<TransactionPageFormValues>();
-  const searchValue = useWatch({ control, name: 'searchValue' });
+  const { selectedMonth, hasActiveFilters } = useTransactionPageData();
 
-  const { transactions, isLoading: isLoadingTransactions } = useTransactions(
-    selectedMonth.year(),
-    selectedMonth.month()
-  );
+  const {
+    transactions,
+    isLoading: isLoadingTransactions,
+    error,
+  } = useTransactions(selectedMonth.year(), selectedMonth.month());
   const { ghosts, isLoading: isLoadingGhosts } = useGhosts(selectedMonth.format('YYYY-MM'));
   const isLoading = isLoadingTransactions || isLoadingGhosts;
 
-  const hasNoFiltersActive =
-    !searchValue &&
-    selectedType === 'All' &&
-    selectedCategoryIds.length === 0 &&
-    selectedAccountIds.length === 0 &&
-    selectedPaymentMethodIds.length === 0;
-
   const isTrulyEmpty =
-    !isLoading && transactions.length === 0 && ghosts.length === 0 && hasNoFiltersActive;
+    !isLoading && !error && transactions.length === 0 && ghosts.length === 0 && !hasActiveFilters;
 
   if (isTrulyEmpty) {
     return (
@@ -82,7 +68,7 @@ const TransactionsBody = ({ openCreateDialog }: TransactionsBodyProps) => {
           flex: 1,
           minHeight: 0,
           overflow: 'hidden',
-          borderRadius: '24px',
+          borderRadius: '16px',
         }}
       >
         <TransactionsToolbar openCreateDialog={openCreateDialog} />

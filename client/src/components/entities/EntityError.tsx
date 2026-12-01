@@ -7,22 +7,29 @@ import { EntityName } from '@/constants/entities';
 interface EntityErrorProps {
   entityName: EntityName;
   refetch: () => void;
+  message?: string;
+  retryLabel?: string;
 }
 
-const EntityError = ({ entityName, refetch }: EntityErrorProps) => (
+const EntityError = ({
+  entityName,
+  refetch,
+  message = `Failed to load ${entityName}`,
+  retryLabel = 'Retry',
+}: EntityErrorProps) => (
   <EntityPlaceholderContainer>
     <ErrorOutlineIcon sx={{ fontSize: 48, color: 'error.main', opacity: 0.8 }} />
     <Typography variant="body1" color="error">
-      Failed to load {entityName}
+      {message}
     </Typography>
     <Button
       variant="outlined"
       size="medium"
       color="error"
-      sx={{ width: '120px' }}
+      sx={{ minWidth: '120px' }}
       onClick={refetch}
     >
-      Retry
+      {retryLabel}
     </Button>
   </EntityPlaceholderContainer>
 );

@@ -2,6 +2,7 @@ import { Divider, List, ListItemButton, ListSubheader, Typography } from '@mui/m
 import { ReactNode } from 'react';
 
 import Column from '@/components/shared/layout/containers/Column';
+import { getCustomScrollbarStyles } from '@/components/shared/layout/containers/scrollbarStyles';
 
 import { getOptionStyle } from './styles';
 
@@ -30,7 +31,11 @@ const MultiSelectChipList = ({ items, selectedIds, onToggle }: MultiSelectChipLi
   }
 
   return (
-    <List dense disablePadding sx={{ overflowY: 'auto', flex: 1 }}>
+    <List
+      dense
+      disablePadding
+      sx={theme => ({ overflowY: 'auto', flex: 1, ...getCustomScrollbarStyles(theme) })}
+    >
       {items.map(item => {
         if (item.isDivider) {
           return <Divider key={item.id} component="li" />;

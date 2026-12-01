@@ -1,36 +1,46 @@
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import { TableBody, TableCell, TableRow } from '@mui/material';
+import { Fragment } from 'react';
 
 import EntityEmpty from '@/components/entities/EntityEmpty';
 import { useCategories } from '@/hooks/entities/useCategories';
+import { useTransactionPageData } from '@/pages/Transactions/TransactionPageDataProvider';
+import FilteredEmptyState from '@/pages/Transactions/TransactionsPreview/FilteredEmptyState';
 import GhostTransactionRow from '@/pages/Transactions/TransactionsPreview/GhostTransactionRow';
-import { ExpandedTransactionDto } from '@/types/Transaction';
+import TransactionDayRow from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionsTableBody/TransactionDayRow';
+import TransactionTableRow from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionsTableBody/TransactionTableRow';
+import { TransactionListColumns } from '@/pages/Transactions/useTransactionListColumns';
 import type { GhostContributionDto } from '@/types/Goal';
-
-import TransactionTableRow from './TransactionTableRow';
+import { TransactionDayGroup } from '@/utils/entities/transactionDays';
 
 interface TransactionTableBodyProps {
-  transactions: ExpandedTransactionDto[];
-  ghosts?: GhostContributionDto[];
+  dayGroups: TransactionDayGroup[];
+  columns: TransactionListColumns;
+  ghosts: GhostContributionDto[];
   onLogContribution: (ghost: GhostContributionDto) => void;
   onOpenGhostDialog: (ghost: GhostContributionDto) => void;
 }
 
 const FALLBACK_GOAL_COLOR = '#9ca3af';
+const ALWAYS_VISIBLE_COLUMNS = 5;
 
 const TransactionTableBody = ({
-  transactions,
-  ghosts = [],
+  dayGroups,
+  columns,
+  ghosts,
   onLogContribution,
   onOpenGhostDialog,
 }: TransactionTableBodyProps) => {
   const { categories } = useCategories();
+  const { hasActiveFilters } = useTransactionPageData();
 
   const resolveGoalColor = (categoryId: string): string =>
     categories.find(c => c._id === categoryId)?.color ?? FALLBACK_GOAL_COLOR;
 
+  const columnCount = ALWAYS_VISIBLE_COLUMNS + Number(columns.hasMultipleAccounts);
   const pendingGhosts = ghosts.filter(ghost => !ghost.satisfied);
-  const hasContent = transactions.length > 0 || pendingGhosts.length > 0;
+  const hasTransactions = dayGroups.length > 0;
+  const showEmptyRow = !hasTransactions && (hasActiveFilters || pendingGhosts.length === 0);
 
   return (
     <TableBody>
@@ -39,19 +49,29 @@ const TransactionTableBody = ({
           key={`ghost-${ghost.goalId}`}
           ghost={ghost}
           color={resolveGoalColor(ghost.categoryId)}
+          hasMultipleAccounts={columns.hasMultipleAccounts}
           onLogContribution={onLogContribution}
           onOpenDialog={onOpenGhostDialog}
         />
       ))}
-      {!hasContent && (
+      {showEmptyRow && (
         <TableRow sx={{ height: '100%' }}>
-          <TableCell colSpan={7} align="center" sx={{ verticalAlign: 'middle', border: 0 }}>
-            <EntityEmpty entityName="transactions" icon={ReceiptLongIcon} />
+          <TableCell colSpan={columnCount} align="center" sx={{ verticalAlign: 'middle' }}>
+            {hasActiveFilters ? (
+              <FilteredEmptyState />
+            ) : (
+              <EntityEmpty entityName="transactions" icon={ReceiptLongIcon} />
+            )}
           </TableCell>
         </TableRow>
       )}
-      {transactions.map(tx => (
-        <TransactionTableRow key={tx._id} transaction={tx} />
+      {dayGroups.map(group => (
+        <Fragment key={group.dayKey}>
+          <TransactionDayRow group={group} columnCount={columnCount} />
+          {group.transactions.map(tx => (
+            <TransactionTableRow key={tx._id} transaction={tx} columns={columns} />
+          ))}
+        </Fragment>
       ))}
     </TableBody>
   );

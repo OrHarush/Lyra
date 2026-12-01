@@ -1,10 +1,9 @@
 import { CreateCategoryDTO } from '@lyra/shared';
-import { alpha, Typography, useTheme } from '@mui/material';
+import { alpha, useTheme } from '@mui/material';
 import { useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import CategoryIconFrame from '@/components/features/categories/CategoryIconFrame';
-import Row from '@/components/shared/layout/containers/Row';
+import CategoryPill from '@/components/features/categories/CategoryPill';
 import { categoryIcons } from '@/constants/CategoryIcons';
 import CategoryStylePopover from '@/pages/Categories/components/CategoryForm/CategoryStylePopover';
 
@@ -19,43 +18,24 @@ const CategoryPreview = () => {
 
   return (
     <>
-      <Row
-        width={'200px'}
-        paddingX={2}
-        paddingY={1}
-        spacing={1}
-        justifyContent={'center'}
-        alignItems={'center'}
-        alignSelf={'center'}
+      <CategoryPill
+        name={name?.trim() || 'New category'}
+        color={color}
+        icon={icon}
+        onClick={event => setAnchorEl(event.currentTarget)}
+        justifyContent="center"
         sx={{
-          borderRadius: '40px',
-          border: `2px solid ${alpha(theme.palette.text.primary, 0.12)}`,
-          cursor: 'pointer',
-          transition: 'all 160ms ease',
+          width: 200,
+          alignSelf: 'center',
           boxShadow: `0 6px 18px ${alpha(theme.palette.common.black, 0.25)}`,
           '&:hover': {
-            borderColor: alpha(theme.palette.primary.main, 0.4),
             backgroundColor: alpha(theme.palette.primary.main, 0.04),
+            borderColor: alpha(theme.palette.primary.main, 0.4),
             transform: 'scale(1.02)',
           },
-          '&:active': {
-            transform: 'scale(0.99)',
-          },
+          '&:active': { transform: 'scale(0.99)' },
         }}
-        onClick={e => setAnchorEl(e.currentTarget)}
-      >
-        <CategoryIconFrame color={color} icon={icon} />
-        <Typography
-          fontWeight={600}
-          sx={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {name?.trim() || 'New category'}
-        </Typography>
-      </Row>
+      />
       <CategoryStylePopover
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}

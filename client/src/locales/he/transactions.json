@@ -81,15 +81,14 @@
     "bimonthly": "דו-חודשי"
   },
   "table": {
-    "name": "שם",
     "amount": "סכום",
     "category": "קטגוריה",
     "account": "חשבון",
-    "paymentMethod": "אמצעי תשלום",
-    "date": "תאריך",
-    "actions": "פעולות",
     "rowsPerPage": "שורות בעמוד:",
-    "displayedRows": "{{from}}–{{to}} מתוך {{count}}"
+    "displayedRows": "{{from}}–{{to}} מתוך {{count}}",
+    "transaction": "עסקה",
+    "actions": "פעולות",
+    "note": "הערה"
   },
   "setupDialog": {
     "title": "השלם את ההגדרות תחילה",
@@ -231,24 +230,11 @@
   },
   "filters": {
     "allCategories": "קטגוריות",
-    "selectedCategories_one": "קטגוריה אחת",
-    "selectedCategories_two": "{{count}} קטגוריות",
-    "selectedCategories_many": "{{count}} קטגוריות",
-    "selectedCategories_other": "{{count}} קטגוריות",
     "allAccounts": "חשבונות",
-    "selectedAccounts_one": "חשבון אחד",
-    "selectedAccounts_two": "{{count}} חשבונות",
-    "selectedAccounts_many": "{{count}} חשבונות",
-    "selectedAccounts_other": "{{count}} חשבונות",
     "allPaymentMethods": "תשלום",
-    "selectedPaymentMethods_one": "אמצעי תשלום אחד",
-    "selectedPaymentMethods_two": "{{count}} אמצעי תשלום",
-    "selectedPaymentMethods_many": "{{count}} אמצעי תשלום",
-    "selectedPaymentMethods_other": "{{count}} אמצעי תשלום",
     "reset": "נקה סינון",
     "button": "סינון",
-    "sheetTitle": "סינון",
-    "done": "סיום"
+    "searchCategories": "חיפוש קטגוריה"
   },
   "deleteDialog": {
     "body": "האם אתה בטוח שברצונך למחוק את העסקה הזו?",
@@ -295,8 +281,7 @@
     "expenses": "הוצאות"
   },
   "day": {
-    "today": "היום",
-    "yesterday": "אתמול"
+    "continued": "המשך"
   },
   "fixedExpense": {
     "question": "איזו הוצאה קבועה?",
@@ -318,5 +303,24 @@
       "other": "אחר"
     },
     "estimatedAmountHint": "סכום משוער: החשבון משתנה בכל חיוב."
+  },
+  "search": {
+    "placeholder": "חיפוש לפי שם"
+  },
+  "rowActions": {
+    "edit": "עריכה",
+    "more": "פעולות נוספות",
+    "delete": "מחיקה"
+  },
+  "transfer": {
+    "route": "מ{{from}} אל {{to}}"
+  },
+  "error": {
+    "title": "לא הצלחנו לטעון את העסקאות",
+    "retry": "נסו שוב"
+  },
+  "filteredEmpty": {
+    "title": "לא נמצאו עסקאות",
+    "subtitle": "אין בחודש הזה עסקאות שמתאימות לחיפוש ולסינון."
   }
 }

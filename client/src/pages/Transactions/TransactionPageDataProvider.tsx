@@ -62,6 +62,8 @@ interface SelectedTransactionContextValue {
   setPageSize: (pageSize: number) => void;
   activeFilterCount: number;
   resetFilters: () => void;
+  hasActiveFilters: boolean;
+  clearAllFilters: () => void;
   selectedMonth: Dayjs;
   setSelectedMonth: (selectedMonth: Dayjs) => void;
   selectedTransaction?: ExpandedTransactionDto;
@@ -90,7 +92,7 @@ export const TransactionPageDataProvider = ({ children }: { children: ReactNode 
   const [selectedType, setSelectedType] = useState<TransactionTypeFilter>('All');
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [pageState, setPageState] = useState({ key: '', page: 1 });
-  const { control } = useFormContext<TransactionPageFormValues>();
+  const { control, setValue } = useFormContext<TransactionPageFormValues>();
   const searchInput = useWatch({ control, name: 'searchValue' }) ?? '';
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
   const [selectedTransaction, setSelectedTransaction] = useState<ExpandedTransactionDto>();
@@ -160,6 +162,14 @@ export const TransactionPageDataProvider = ({ children }: { children: ReactNode 
     setSelectedPaymentMethodIds([]);
   }, []);
 
+  const hasActiveFilters = activeFilterCount > 0 || selectedType !== 'All' || !!search;
+
+  const clearAllFilters = () => {
+    resetFilters();
+    setSelectedType('All');
+    setValue('searchValue', '');
+  };
+
   return (
     <SelectedTransactionContext.Provider
       value={{
@@ -180,6 +190,8 @@ export const TransactionPageDataProvider = ({ children }: { children: ReactNode 
         setPageSize,
         activeFilterCount,
         resetFilters,
+        hasActiveFilters,
+        clearAllFilters,
         selectedTransaction,
         setSelectedTransaction,
         transactionAction,

@@ -16,6 +16,7 @@ export interface TransactionTotalsDto {
 
 export interface TransactionPageFormValues {
   searchValue: string;
+  categoryQuery: string;
   category: string;
   paymentMethod: string;
 }
@@ -70,7 +71,3 @@ export interface TransactionMutationResult {
   transaction: TransactionDto;
   accounts: AccountDto[];
 }
-
-export type SortOrder = 'asc' | 'desc';
-
-export type SortableColumn = 'name' | 'amount' | 'category' | 'account' | 'paymentMethod' | 'date';

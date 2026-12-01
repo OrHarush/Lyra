@@ -7,9 +7,10 @@ import { useTranslation } from 'react-i18next';
 interface SwipeableCardProps {
   children?: ReactNode;
   onDelete?: () => void;
+  minHeight?: number;
 }
 
-const SwipeableCard = ({ children, onDelete }: SwipeableCardProps) => {
+const SwipeableCard = ({ children, onDelete, minHeight = 77 }: SwipeableCardProps) => {
   const { t, i18n } = useTranslation('common');
   const isRtl = i18n.language === 'he';
 
@@ -35,7 +36,7 @@ const SwipeableCard = ({ children, onDelete }: SwipeableCardProps) => {
   return (
     <Box
       className="swipeable-wrapper"
-      sx={{ position: 'relative', overflow: 'hidden', width: '100%', minHeight: '77px' }}
+      sx={{ position: 'relative', overflow: 'hidden', width: '100%', minHeight: `${minHeight}px` }}
     >
       <motion.div
         style={{

@@ -81,15 +81,14 @@
     "bimonthly": "Every 2 months"
   },
   "table": {
-    "name": "Name",
     "amount": "Amount",
     "category": "Category",
     "account": "Account",
-    "paymentMethod": "Payment Method",
-    "date": "Date",
-    "actions": "Actions",
     "rowsPerPage": "Rows per page:",
-    "displayedRows": "{{from}}–{{to}} of {{count}}"
+    "displayedRows": "{{from}}–{{to}} of {{count}}",
+    "transaction": "Transaction",
+    "actions": "Actions",
+    "note": "Note"
   },
   "setupDialog": {
     "title": "Complete Setup First",
@@ -231,18 +230,11 @@
   },
   "filters": {
     "allCategories": "Categories",
-    "selectedCategories_one": "{{count}} Category",
-    "selectedCategories_other": "{{count}} Categories",
     "allAccounts": "Accounts",
-    "selectedAccounts_one": "{{count}} Account",
-    "selectedAccounts_other": "{{count}} Accounts",
     "allPaymentMethods": "Payment",
-    "selectedPaymentMethods_one": "{{count}} Payment Method",
-    "selectedPaymentMethods_other": "{{count}} Payment Methods",
     "reset": "Clear filters",
     "button": "Filters",
-    "sheetTitle": "Filters",
-    "done": "Done"
+    "searchCategories": "Search categories"
   },
   "deleteDialog": {
     "body": "Are you sure you want to delete this transaction?",
@@ -289,8 +281,7 @@
     "expenses": "Expenses"
   },
   "day": {
-    "today": "Today",
-    "yesterday": "Yesterday"
+    "continued": "continued"
   },
   "fixedExpense": {
     "question": "What kind of fixed expense?",
@@ -312,5 +303,24 @@
       "other": "Other"
     },
     "estimatedAmountHint": "Estimated amount: bills change every time."
+  },
+  "search": {
+    "placeholder": "Search by name"
+  },
+  "rowActions": {
+    "edit": "Edit",
+    "more": "More actions",
+    "delete": "Delete"
+  },
+  "transfer": {
+    "route": "From {{from}} to {{to}}"
+  },
+  "error": {
+    "title": "Couldn't load transactions",
+    "retry": "Try again"
+  },
+  "filteredEmpty": {
+    "title": "No matching transactions",
+    "subtitle": "Nothing in this month matches your search and filters."
   }
 }

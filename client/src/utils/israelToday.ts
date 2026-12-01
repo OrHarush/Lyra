@@ -7,4 +7,6 @@ const israelDateFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-export const getIsraelToday = (now: Date = new Date()): string => israelDateFormatter.format(now);
+export const getIsraelDate = (date: Date): string => israelDateFormatter.format(date);
+
+export const getIsraelToday = (now: Date = new Date()): string => getIsraelDate(now);

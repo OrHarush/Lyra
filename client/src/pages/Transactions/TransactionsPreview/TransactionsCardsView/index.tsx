@@ -4,7 +4,6 @@ import { ChangeEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import EntityEmpty from '@/components/entities/EntityEmpty';
-import EntityError from '@/components/entities/EntityError';
 import CreateTransactionDialog from '@/components/features/transactions/CreateTransactionDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import ScrollableColumn from '@/components/shared/layout/containers/ScrollableColumn';
@@ -16,15 +15,18 @@ import { useGhosts } from '@/hooks/entities/useGoals';
 import { formatGoalAmount } from '@/pages/Goals/utils/goalFormatters';
 import MobileTransactionsTotals from '@/pages/Transactions/components/MobileTransactionsTotals';
 import { useTransactionPageData } from '@/pages/Transactions/TransactionPageDataProvider';
+import FilteredEmptyState from '@/pages/Transactions/TransactionsPreview/FilteredEmptyState';
 import GhostTransactionCard from '@/pages/Transactions/TransactionsPreview/GhostTransactionCard';
 import SwipeToDeleteHint from '@/pages/Transactions/TransactionsPreview/SwipeToDeleteHint';
-import TransactionCard from '@/pages/Transactions/TransactionsPreview/TransactionsCardsView/TransactionCard';
-import TransactionDayHeader from '@/pages/Transactions/TransactionsPreview/TransactionsCardsView/TransactionDayHeader';
+import TransactionDayCard from '@/pages/Transactions/TransactionsPreview/TransactionsCardsView/TransactionDayCard';
 import TransactionsCardsSkeleton from '@/pages/Transactions/TransactionsPreview/TransactionsCardsView/TransactionsCardsSkeleton';
+import TransactionsError from '@/pages/Transactions/TransactionsPreview/TransactionsError';
 import { useGhostQuickContribute } from '@/pages/Transactions/TransactionsPreview/useGhostQuickContribute';
+import { useTransactionDayGroups } from '@/pages/Transactions/useTransactionDayGroups';
+import { useTransactionListColumns } from '@/pages/Transactions/useTransactionListColumns';
 import { useTransactionsFeed } from '@/pages/Transactions/useTransactionsFeed';
 import type { GhostContributionDto } from '@/types/Goal';
-import { groupTransactionsByDay, sumLoadedTransactions } from '@/utils/entities/transaction';
+import { sumLoadedTransactions } from '@/utils/entities/transaction';
 
 const FALLBACK_GOAL_COLOR = '#9ca3af';
 
@@ -32,7 +34,7 @@ const TransactionsCardsView = () => {
   const { t: tGoals } = useTranslation('goals');
   const { t: tCommon } = useTranslation('common');
   const [dialogGhost, setDialogGhost] = useState<GhostContributionDto | null>(null);
-  const { selectedMonth, page, setPage } = useTransactionPageData();
+  const { selectedMonth, page, setPage, hasActiveFilters } = useTransactionPageData();
   const selectedYearMonth = useMemo(() => selectedMonth.format('YYYY-MM'), [selectedMonth]);
 
   const isSmallScreen = useIsSmallScreen();
@@ -50,7 +52,8 @@ const TransactionsCardsView = () => {
     () => fetchNextPage?.(),
     isSmallScreen && !!hasNextPage && !isFetchingNextPage
   );
-  const dayGroups = useMemo(() => groupTransactionsByDay(transactions), [transactions]);
+  const dayGroups = useTransactionDayGroups(transactions);
+  const columns = useTransactionListColumns();
 
   const { ghosts } = useGhosts(selectedYearMonth);
   const { categories } = useCategories();
@@ -126,18 +129,19 @@ const TransactionsCardsView = () => {
   }
 
   if (error) {
-    return <EntityError entityName="transactions" refetch={refetch} />;
+    return <TransactionsError refetch={refetch} />;
   }
 
-  if (!transactions.length && pendingGhosts.length === 0) {
+  if (!transactions.length && pendingGhosts.length === 0 && !hasActiveFilters) {
     return <EntityEmpty entityName="transactions" icon={ReceiptLongIcon} />;
   }
 
   if (!transactions.length) {
     return (
-      <Column spacing={1} overflow="hidden">
+      <Column spacing={1} flex={1} minHeight={0} overflow="hidden">
         <ScrollableColumn flex={1} sx={{ pr: 0.5 }}>
           {renderGhostCards(pendingGhosts)}
+          {hasActiveFilters && <FilteredEmptyState />}
         </ScrollableColumn>
         {renderOverlays()}
       </Column>
@@ -145,21 +149,13 @@ const TransactionsCardsView = () => {
   }
 
   return (
-    <Column spacing={1} overflow={'hidden'}>
+    <Column spacing={1} flex={1} minHeight={0} overflow="hidden">
       {isSmallScreen && <MobileTransactionsTotals totals={sumLoadedTransactions(transactions)} />}
       <SwipeToDeleteHint />
       <ScrollableColumn flex={1} sx={{ pr: 0.5 }}>
         {renderGhostCards(pendingGhosts)}
-        {isSmallScreen &&
-          transactions.map(tx => <TransactionCard key={tx._id} transaction={tx} />)}
-        {!isSmallScreen &&
-          dayGroups.map(group => (
-          <Column key={group.date}>
-            <TransactionDayHeader date={group.date} />
-            {group.transactions.map(tx => (
-              <TransactionCard key={tx._id} transaction={tx} />
-            ))}
-          </Column>
+        {dayGroups.map(group => (
+          <TransactionDayCard key={group.dayKey} group={group} columns={columns} />
         ))}
         {isSmallScreen && hasNextPage && (
           <Box ref={loadMoreRef} display="flex" justifyContent="center" py={2}>

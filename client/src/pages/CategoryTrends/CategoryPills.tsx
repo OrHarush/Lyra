@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import Row from '@/components/shared/layout/containers/Row';
 import { useDragScroll } from '@/hooks/common/useDragScroll';
-import CategoryPill from '@/pages/CategoryTrends/CategoryPill';
+import TrendCategoryPill from '@/pages/CategoryTrends/TrendCategoryPill';
 import { TrendPill } from '@/pages/CategoryTrends/useCategoryTrendsPage';
 
 interface CategoryPillsProps {
@@ -38,7 +38,7 @@ const CategoryPills = ({ pills, selectedId, onSelect, ariaLabel }: CategoryPills
       }}
     >
       {pills.map(pill => (
-        <CategoryPill
+        <TrendCategoryPill
           key={pill.id}
           pill={pill}
           isSelected={pill.id === selectedId}
