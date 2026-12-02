@@ -1,3 +1,5 @@
+import { AnnouncementId } from '@lyra/shared';
+
 import { PendingBill } from './PendingBill';
 
 // 'action' items count on the bell until the thing itself is handled; 'update' items only inform.
@@ -12,4 +14,11 @@ interface BaseNotification<Type extends string, Data> {
 }
 
 // A new notification type joins this union and gets its own source in notificationService.
-export type AppNotification = BaseNotification<'billApproval', PendingBill>;
+export type AppNotification =
+  | BaseNotification<'billApproval', PendingBill>
+  | BaseNotification<'announcement', AnnouncementNotificationData>;
+
+export interface AnnouncementNotificationData {
+  announcementId: AnnouncementId;
+  isSeen: boolean;
+}

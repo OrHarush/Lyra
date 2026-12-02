@@ -69,6 +69,7 @@ export const API_ROUTES = {
   PENDING_BILLS: '/api/bills/pending',
   BILL_APPROVE: (id: string) => `/api/bills/${id}/approve`,
   NOTIFICATIONS: '/api/notifications',
+  ANNOUNCEMENT_SEEN: (id: string) => `/api/announcements/${id}/seen`,
   FIXED_EXPENSES: '/api/recurring-templates/fixed-expenses',
   FIXED_EXPENSE_CANCEL: (id: string) => `/api/recurring-templates/${id}/cancel`,
   FIXED_EXPENSE_DETAILS: (id: string) => `/api/recurring-templates/${id}/details`,
@@ -194,6 +195,7 @@ export const API_ROUTES = {
   ANALYTICS_SHARE_CLICK: '/api/analytics/share-click',
   ANALYTICS_PWA_INSTALL: '/api/analytics/pwa-install',
   ANALYTICS_CATEGORY_TRENDS_VIEW: '/api/analytics/category-trends-view',
+  ANALYTICS_ANNOUNCEMENT_TOUR: '/api/analytics/announcement-tour',
 
   WORKSPACES: '/api/workspaces',
   WORKSPACE_BY_ID: (workspaceId: string) => `/api/workspaces/${workspaceId}`,

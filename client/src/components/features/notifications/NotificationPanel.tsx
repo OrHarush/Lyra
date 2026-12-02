@@ -55,11 +55,7 @@ const NotificationPanel = ({
           />
         )}
         {updates.length > 0 && (
-          <NotificationSection
-            title={t('sections.update')}
-            notifications={updates}
-            closePanel={closePanel}
-          />
+          <NotificationSection notifications={updates} closePanel={closePanel} />
         )}
       </>
     );

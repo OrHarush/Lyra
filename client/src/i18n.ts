@@ -9,6 +9,7 @@ import { initReactI18next } from 'react-i18next';
 import enAccessibility from '@/locales/en/accessibility.json';
 import enAccounts from '@/locales/en/accounts.json';
 import enAdmin from '@/locales/en/admin.json';
+import enAnnouncements from '@/locales/en/announcements.json';
 import enBills from '@/locales/en/bills.json';
 import enBlog from '@/locales/en/blog.json';
 import enBlogCouplesMoney from '@/locales/en/blogCouplesMoney.json';
@@ -40,6 +41,7 @@ import enUser from '@/locales/en/user.json';
 import heAccessibility from '@/locales/he/accessibility.json';
 import heAccounts from '@/locales/he/accounts.json';
 import heAdmin from '@/locales/he/admin.json';
+import heAnnouncements from '@/locales/he/announcements.json';
 import heBills from '@/locales/he/bills.json';
 import heBlog from '@/locales/he/blog.json';
 import heBlogCouplesMoney from '@/locales/he/blogCouplesMoney.json';
@@ -106,6 +108,7 @@ i18n
         mcp: enMcp,
         bills: enBills,
         notifications: enNotifications,
+        announcements: enAnnouncements,
       },
       he: {
         admin: heAdmin,
@@ -139,6 +142,7 @@ i18n
         mcp: heMcp,
         bills: heBills,
         notifications: heNotifications,
+        announcements: heAnnouncements,
       },
     },
     fallbackLng: 'he',

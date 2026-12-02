@@ -6,13 +6,15 @@ export const insertEvent = async (
   event: AnalyticsEventType,
   userId: string,
   userName: string,
-  userAvatar: string
+  userAvatar: string,
+  subjectId: string | null = null
 ) => {
   const doc = new AnalyticsEvent({
     event,
     userId: new Types.ObjectId(userId),
     userName,
     userAvatar,
+    subjectId,
   });
 
   return doc.save();

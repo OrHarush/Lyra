@@ -20,9 +20,10 @@ interface ActionFabProps {
   actions?: FabAction[];
   onClick?: () => void;
   showBelow?: Breakpoint;
+  tourId?: string;
 }
 
-const ActionFab = ({ actions, onClick, showBelow }: ActionFabProps) => {
+const ActionFab = ({ actions, onClick, showBelow, tourId }: ActionFabProps) => {
   const theme = useTheme();
   const isBelowBreakpoint = useMediaQuery(theme.breakpoints.down(showBelow || 'xs'));
   const isVisible = showBelow ? isBelowBreakpoint : true;
@@ -64,7 +65,13 @@ const ActionFab = ({ actions, onClick, showBelow }: ActionFabProps) => {
   }
 
   return (
-    <Fab color="primary" aria-label={'main-action'} onClick={onClick} sx={positionStyles}>
+    <Fab
+      color="primary"
+      aria-label={'main-action'}
+      onClick={onClick}
+      sx={positionStyles}
+      data-tour={tourId}
+    >
       <AddIcon />
     </Fab>
   );

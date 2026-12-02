@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { ApiError } from '../errors/ApiError';
 import { ApiResponse } from '../http/ApiResponse';
 import { asyncHandler } from '../middlewares/asyncHandler';
+import { AnnouncementTourBody } from '../schemas/analyticsSchemas';
 import * as analyticsService from '../services/analyticsService';
 
 export const trackShareClickController = asyncHandler(async (req: Request, res: Response) => {
@@ -36,3 +37,14 @@ export const trackCategoryTrendsViewController = asyncHandler(
     return ApiResponse.ok(res, { tracked: true });
   }
 );
+
+export const trackAnnouncementTourController = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.userId) {
+    throw ApiError.unauthorized('Unauthorized');
+  }
+
+  const { announcementId, outcome } = req.body as AnnouncementTourBody;
+  await analyticsService.recordAnnouncementTour(req.userId, announcementId, outcome);
+
+  return ApiResponse.ok(res, { tracked: true });
+});

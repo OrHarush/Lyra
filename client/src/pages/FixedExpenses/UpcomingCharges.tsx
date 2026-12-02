@@ -2,6 +2,7 @@ import { Button, Card, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import Column from '@/components/shared/layout/containers/Column';
 import { useIsSmallScreen } from '@/hooks/common/useIsSmallScreen';
 import ChargeList from '@/pages/FixedExpenses/ChargeList';
@@ -25,7 +26,7 @@ const UpcomingCharges = ({ items, onEdit, onCancel }: UpcomingChargesProps) => {
   const shown = isTruncated ? items.slice(0, ROWS_ON_SMALL_SCREENS) : items;
 
   return (
-    <Column spacing={1.5}>
+    <Column spacing={1.5} data-tour={TOUR_TARGETS.fixedExpensesUpcoming}>
       <Typography variant="h6" fontWeight={700}>
         {t('upcoming.title')}
       </Typography>

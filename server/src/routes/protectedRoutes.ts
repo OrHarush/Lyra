@@ -6,6 +6,7 @@ import { workspaceContextMiddleware } from '../middlewares/workspaceContextMiddl
 import accountRoutes from './accountRoutes';
 import adminRoutes from './adminRoutes';
 import analyticsRoutes from './analyticsRoutes';
+import announcementRoutes from './announcementRoutes';
 import authedInvitationRoutes from './authedInvitationRoutes';
 import billRoutes from './billRoutes';
 import budgetRoutes from './budgetRoutes';
@@ -48,5 +49,6 @@ protectedRoutes.use('/investments', investmentRoutes);
 protectedRoutes.use('/mcp', mcpRoutes);
 protectedRoutes.use('/bills', billRoutes);
 protectedRoutes.use('/notifications', notificationRoutes);
+protectedRoutes.use('/announcements', announcementRoutes);
 
 export default protectedRoutes;

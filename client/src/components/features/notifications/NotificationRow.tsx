@@ -12,7 +12,7 @@ interface NotificationRowProps {
   icon: ReactNode;
   title: string;
   detail: ReactNode;
-  createdAt: string;
+  createdAt?: string;
   onOpen: () => void;
 }
 
@@ -23,12 +23,14 @@ const NotificationRow = ({ icon, title, detail, createdAt, onOpen }: Notificatio
       <Typography variant="body2" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
         {title}
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
         {detail}
       </Typography>
-      <Typography variant="caption" color="text.disabled">
-        {dayjs(createdAt).fromNow()}
-      </Typography>
+      {createdAt && (
+        <Typography variant="caption" color="text.disabled">
+          {dayjs(createdAt).fromNow()}
+        </Typography>
+      )}
     </Column>
   </ButtonBase>
 );

@@ -1,6 +1,7 @@
 import { AnalyticsEventType } from '../models/AnalyticsEvent';
 import User from '../models/User';
 import * as analyticsEventRepository from '../repositories/analyticsEventRepository';
+import { AnnouncementTourOutcome } from '../schemas/analyticsSchemas';
 import { isExcludedEmail } from '../utils/excludedEmails';
 
 export interface UserAnalyticsSnapshot {
@@ -29,7 +30,11 @@ export const captureUserSnapshot = async (
   };
 };
 
-const insertIfConsented = async (event: AnalyticsEventType, snapshot: UserAnalyticsSnapshot) => {
+const insertIfConsented = async (
+  event: AnalyticsEventType,
+  snapshot: UserAnalyticsSnapshot,
+  subjectId: string | null = null
+) => {
   if (isExcludedEmail(snapshot.email)) {
     return;
   }
@@ -42,18 +47,23 @@ const insertIfConsented = async (event: AnalyticsEventType, snapshot: UserAnalyt
     event,
     snapshot.userId,
     snapshot.name,
-    snapshot.picture
+    snapshot.picture,
+    subjectId
   );
 };
 
-export const track = async (userId: string, event: AnalyticsEventType) => {
+export const track = async (
+  userId: string,
+  event: AnalyticsEventType,
+  subjectId: string | null = null
+) => {
   const snapshot = await captureUserSnapshot(userId);
 
   if (!snapshot) {
     return;
   }
 
-  return insertIfConsented(event, snapshot);
+  return insertIfConsented(event, snapshot, subjectId);
 };
 
 export const trackWithSnapshot = async (
@@ -79,5 +89,17 @@ export const recordPwaInstall = async (userId: string) => {
 export const recordCategoryTrendsView = async (userId: string) => {
   void track(userId, 'category_trends_viewed').catch(err =>
     console.error('Failed to track category_trends_viewed:', err)
+  );
+};
+
+export const recordAnnouncementTour = async (
+  userId: string,
+  announcementId: string,
+  outcome: AnnouncementTourOutcome
+) => {
+  const event = outcome === 'completed' ? 'announcement_tour_completed' : 'announcement_tour_skipped';
+
+  void track(userId, event, announcementId).catch(err =>
+    console.error(`Failed to track ${event}:`, err)
   );
 };

@@ -98,7 +98,10 @@
       "investment_purchase_created": "investment bought",
       "investment_purchase_deleted": "investment deleted",
       "investments_page_viewed": "viewed investments",
-      "category_trends_viewed": "viewed trends"
+      "category_trends_viewed": "viewed trends",
+      "announcement_opened": "Opened an announcement",
+      "announcement_tour_completed": "Finished a feature tour",
+      "announcement_tour_skipped": "Skipped a feature tour"
     }
   },
   "allUsers": {

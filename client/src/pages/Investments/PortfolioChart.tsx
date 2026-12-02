@@ -3,6 +3,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import { useIsSmallScreen } from '@/hooks/common/useIsSmallScreen';
@@ -108,7 +109,12 @@ const PortfolioChart = ({
             onSelectAll={onSelectAll}
             onToggleFund={onToggleFund}
           />
-          <Button variant="contained" startIcon={<AddIcon />} onClick={onAddPurchase}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={onAddPurchase}
+            data-tour={TOUR_TARGETS.investmentsAdd}
+          >
             {t('header.addPurchase')}
           </Button>
         </Row>

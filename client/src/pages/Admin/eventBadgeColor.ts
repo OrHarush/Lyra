@@ -28,4 +28,7 @@ export const EVENT_BADGE_COLOR: Record<AnalyticsEventType, ChipProps['color']> =
   workspace_deleted:      'error',
   member_removed:         'error',
   workspace_switched:     'primary',
+  announcement_opened:    'info',
+  announcement_tour_completed: 'success',
+  announcement_tour_skipped:   'default',
 };

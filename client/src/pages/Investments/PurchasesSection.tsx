@@ -1,6 +1,7 @@
 import { Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import { usePurchaseTrends } from '@/hooks/entities/useInvestments';
@@ -23,14 +24,14 @@ const PurchasesSection = ({ purchases, colors, selectedSymbols, onEdit }: Purcha
   const rows = buildPurchaseRows(purchases, selectedSymbols);
 
   return (
-    <Column spacing={1.5}>
+    <Column spacing={1.5} data-tour={TOUR_TARGETS.investmentsPurchases}>
       <Column spacing={0.25}>
         <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>{t('purchases.title')}</Typography>
         <Typography color="text.secondary" sx={{ fontSize: '0.8125rem' }}>
           {t('purchases.hint')}
         </Typography>
       </Column>
-      <Row spacing={1.5} sx={getPurchaseStripStyle()}>
+      <Row sx={getPurchaseStripStyle()}>
         {rows.map(row => (
           <PurchaseCard
             key={row.id}

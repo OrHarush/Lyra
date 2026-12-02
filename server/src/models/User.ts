@@ -28,6 +28,7 @@ export interface IUser {
   analyticsConsentUpdatedAt: Date | null;
   feedbackSurveySeenAt?: Date | null;
   lastMonthlyReportSeenMonth: string | null;
+  seenAnnouncementIds: string[];
   activeWorkspaceId?: Types.ObjectId;
   createdAt?: Date;
   updatedAt?: Date;
@@ -73,6 +74,7 @@ const UserSchema = new Schema<IUser>(
     analyticsConsentUpdatedAt: { type: Date, default: null },
     feedbackSurveySeenAt: { type: Date, default: null },
     lastMonthlyReportSeenMonth: { type: String, default: null },
+    seenAnnouncementIds: { type: [String], default: [] },
     activeWorkspaceId: { type: Schema.Types.ObjectId, ref: 'Workspace' },
   },
   { timestamps: true }

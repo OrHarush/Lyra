@@ -99,6 +99,12 @@ export const markMonthlyReportSeen = async (userId: string, month: string) =>
     { new: true }
   );
 
+export const markAnnouncementSeen = async (userId: string, announcementId: string) =>
+  User.updateOne({ _id: userId }, { $addToSet: { seenAnnouncementIds: announcementId } });
+
+export const findAnnouncementState = async (userId: string) =>
+  User.findById(userId).select('createdAt seenAnnouncementIds').lean();
+
 export const updateAnalyticsConsent = async (
   userId: string,
   analyticsConsent: 'accepted' | 'rejected'

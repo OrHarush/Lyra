@@ -1,3 +1,5 @@
+import { AnnouncementId } from '@lyra/shared';
+
 import { PendingBillDto } from '@/types/Bill';
 
 export type NotificationSectionId = 'action' | 'update';
@@ -10,7 +12,14 @@ interface BaseNotificationDto<Type extends string, Data> {
   data: Data;
 }
 
-export type NotificationDto = BaseNotificationDto<'billApproval', PendingBillDto>;
+export interface AnnouncementNotificationData {
+  announcementId: AnnouncementId;
+  isSeen: boolean;
+}
+
+export type NotificationDto =
+  | BaseNotificationDto<'billApproval', PendingBillDto>
+  | BaseNotificationDto<'announcement', AnnouncementNotificationData>;
 
 export interface NotificationItemProps<Type extends NotificationDto['type']> {
   notification: Extract<NotificationDto, { type: Type }>;
