@@ -73,8 +73,8 @@ const promptConfirmation = async (
     console.log('  All planned updates will be logged only.');
   } else {
     console.log(`  This will set icon="${TARGET_ICON}" on every personal workspace`);
-    console.log(`  whose icon is missing or equals "Home" (the previous default).`);
-    console.log(`  Workspaces that already use a custom personal icon are skipped.`);
+    console.log('  whose icon is missing or equals "Home" (the previous default).');
+    console.log('  Workspaces that already use a custom personal icon are skipped.');
   }
 
   if (isProd) {
@@ -107,8 +107,7 @@ interface PersonalWorkspaceDoc {
 
 const findCandidates = async (
   db: mongoose.mongo.Db
-): Promise<PersonalWorkspaceDoc[]> => {
-  return db
+): Promise<PersonalWorkspaceDoc[]> => db
     .collection<PersonalWorkspaceDoc>('workspaces')
     .find({
       type: 'personal',
@@ -119,7 +118,6 @@ const findCandidates = async (
     })
     .project<PersonalWorkspaceDoc>({ _id: 1, name: 1, icon: 1, color: 1 })
     .toArray();
-};
 
 const applyUpdate = async (
   db: mongoose.mongo.Db,

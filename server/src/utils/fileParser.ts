@@ -345,7 +345,7 @@ const parseDate = (value: CellValue): string | null => {
     );
   }
 
-  const ddmmyyyy = trimmed.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  const ddmmyyyy = trimmed.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
 
   if (ddmmyyyy) {
     return toIsoDateString(
@@ -355,7 +355,7 @@ const parseDate = (value: CellValue): string | null => {
     );
   }
 
-  const ddmmyy = trimmed.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2})$/);
+  const ddmmyy = trimmed.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})$/);
 
   if (ddmmyy) {
     return toIsoDateString(

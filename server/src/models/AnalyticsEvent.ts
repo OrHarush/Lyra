@@ -25,6 +25,9 @@ export const ANALYTICS_EVENT_TYPES = [
   'investment_purchase_deleted',
   'investments_page_viewed',
   'category_trends_viewed',
+  'announcement_opened',
+  'announcement_tour_completed',
+  'announcement_tour_skipped',
 ] as const;
 
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
@@ -36,11 +39,14 @@ export interface IAnalyticsEvent {
   userId?: Types.ObjectId | null;
   userName: string;
   userAvatar: string;
+  // What the event is about when the name alone doesn't say, e.g. which announcement was opened.
+  subjectId?: string | null;
   createdAt: Date;
 }
 
 // Class: ANALYTICS (product behavior: feature usage, not a security-relevant "who did what").
-// Hence the 365-day TTL on createdAt below, per the privacy policy.
+// Hence the 365-day TTL on createdAt below, per the privacy policy. Announcement opens and tour
+// outcomes are feature usage too, so they live here rather than in an audit collection.
 const AnalyticsEventSchema = new Schema<IAnalyticsEvent>(
   {
     event: {
@@ -61,6 +67,10 @@ const AnalyticsEventSchema = new Schema<IAnalyticsEvent>(
     userAvatar: {
       type: String,
       default: '',
+    },
+    subjectId: {
+      type: String,
+      default: null,
     },
   },
   {

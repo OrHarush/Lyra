@@ -10,6 +10,6 @@
     "esModuleInterop": true,
     "skipLibCheck": true
   },
-  "include": ["schemas", "types", "index.ts"],
+  "include": ["announcements", "schemas", "types", "index.ts"],
   "exclude": ["node_modules", "dist", "**/__tests__", "**/*.test.ts"]
 }

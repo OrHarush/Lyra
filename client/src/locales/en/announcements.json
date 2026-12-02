@@ -1,0 +1,59 @@
+{
+  "mcp-connectors": {
+    "title": "Ask your AI assistant about your money",
+    "why": "Connect your AI assistant to Lyra and get answers from your own numbers.",
+    "steps": {
+      "intro": {
+        "title": "Your AI assistant, with your numbers",
+        "body": "Connect Claude or another AI app, and ask things like \"How much did I spend on food this month?\""
+      },
+      "connect": {
+        "title": "Connect in one tap",
+        "body": "Start here. The assistant can read your data but can't change anything, and you can disconnect it whenever you like."
+      }
+    }
+  },
+  "fixed-expenses": {
+    "title": "All your fixed expenses in one place",
+    "why": "See what leaves your account every month, and what's charged next.",
+    "steps": {
+      "add": {
+        "title": "Add a fixed expense",
+        "body": "Rent, subscriptions, insurance: add each one once and Lyra will remember it every month."
+      },
+      "groups": {
+        "title": "Grouped for you",
+        "body": "Subscriptions, bills and regular payments each get their own group, with a monthly total."
+      },
+      "upcoming": {
+        "title": "What's charged next",
+        "body": "The next charges, by date, so nothing surprises you. Cancelling a subscription starts from here too."
+      }
+    }
+  },
+  "investments": {
+    "title": "Track your investments",
+    "why": "Record what you bought and see how it's doing over time.",
+    "steps": {
+      "add": {
+        "title": "Add a purchase",
+        "body": "Enter the fund and the amount you invested. Lyra follows its value from there."
+      },
+      "overview": {
+        "title": "Your portfolio at a glance",
+        "body": "Total value, profit and how your money is split between funds."
+      },
+      "purchases": {
+        "title": "Every purchase",
+        "body": "Each purchase and how much it has gained or lost since you bought it."
+      }
+    }
+  },
+  "tour": {
+    "progress": "{{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Got it"
+  }
+}

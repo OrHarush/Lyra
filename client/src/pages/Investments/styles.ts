@@ -42,15 +42,18 @@ export const getProfitPillStyle = (isLoss: boolean): SxProps<Theme> => ({
 
 const PURCHASE_CARD_WIDTH = 300;
 
+// Phones stack the cards at full width; from tablet up they scroll sideways.
 export const getPurchaseStripStyle = (): SxProps<Theme> => ({
-  overflowX: 'auto',
-  pb: 1,
-  scrollSnapType: 'x proximity',
+  flexDirection: { xs: 'column', sm: 'row' },
+  gap: 1.5,
+  overflowX: { xs: 'visible', sm: 'auto' },
+  pb: { xs: 0, sm: 1 },
+  scrollSnapType: { xs: 'none', sm: 'x proximity' },
   scrollbarWidth: 'thin',
 });
 
 export const getPurchaseCardStyle = (isClickable: boolean): SxProps<Theme> => ({
-  width: PURCHASE_CARD_WIDTH,
+  width: { xs: '100%', sm: PURCHASE_CARD_WIDTH },
   flexShrink: 0,
   scrollSnapAlign: 'start',
   bgcolor: 'background.paper',

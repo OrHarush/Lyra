@@ -1,5 +1,5 @@
-import { Box, Typography } from '@mui/material';
 import { BalanceBreakdownResult } from '@lyra/shared';
+import { Box, Typography } from '@mui/material';
 
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';

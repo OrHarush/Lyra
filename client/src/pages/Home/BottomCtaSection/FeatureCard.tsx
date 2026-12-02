@@ -1,4 +1,4 @@
-import { Typography, alpha, useTheme } from '@mui/material';
+import { alpha, Typography, useTheme } from '@mui/material';
 import { ReactNode } from 'react';
 
 import Column from '@/components/shared/layout/containers/Column';

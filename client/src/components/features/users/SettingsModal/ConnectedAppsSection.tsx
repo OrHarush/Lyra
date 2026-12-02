@@ -3,6 +3,7 @@ import { Button, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import ConnectedAppRow from '@/components/features/users/SettingsModal/ConnectedAppRow';
 import ConnectedAppsEmptyState from '@/components/features/users/SettingsModal/ConnectedAppsEmptyState';
 import ConnectedAppsSkeleton from '@/components/features/users/SettingsModal/ConnectedAppsSkeleton';
@@ -30,6 +31,7 @@ const ConnectedAppsSection = () => {
         justifyContent="space-between"
         flexWrap="wrap"
         useFlexGap
+        data-tour={TOUR_TARGETS.connectorsHeader}
       >
         <Column spacing={0.5} sx={{ flex: '1 1 240px', minWidth: 0 }}>
           <Typography variant="subtitle1" fontWeight={700}>
@@ -44,7 +46,8 @@ const ConnectedAppsSection = () => {
           size="small"
           startIcon={<KeyOutlinedIcon />}
           onClick={openTokenDialog}
-          sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+          sx={{ flexShrink: 0, whiteSpace: 'nowrap', width: { xs: '100%', sm: 'auto' } }}
+          data-tour={TOUR_TARGETS.connectorsConnect}
         >
           {t('connectedApps.generateToken')}
         </Button>

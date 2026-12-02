@@ -1,6 +1,7 @@
 import { Divider } from '@mui/material';
 import { ReactNode } from 'react';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import Column from '@/components/shared/layout/containers/Column';
 import AllocationDonut from '@/pages/Investments/AllocationDonut';
 import PortfolioSummaryCard from '@/pages/Investments/PortfolioSummaryCard';
@@ -15,7 +16,7 @@ interface PortfolioOverviewCardProps {
 }
 
 const PortfolioOverviewCard = ({ summary, colors, chart }: PortfolioOverviewCardProps) => (
-  <Column sx={getOverviewCardStyle()}>
+  <Column sx={getOverviewCardStyle()} data-tour={TOUR_TARGETS.investmentsOverview}>
     <Column spacing={2.5} sx={getOverviewSidePanelStyle()}>
       <PortfolioSummaryCard
         totals={summary.totals}

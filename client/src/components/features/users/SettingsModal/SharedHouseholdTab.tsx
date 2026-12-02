@@ -11,8 +11,8 @@ import Row from '@/components/shared/layout/containers/Row';
 import ScrollableColumn from '@/components/shared/layout/containers/ScrollableColumn';
 import { queryKeys } from '@/constants/queryKeys';
 import { API_ROUTES } from '@/constants/Routes';
-import { useOpen } from '@/hooks/common/useOpen';
 import { useFetch } from '@/hooks/common/useFetch';
+import { useOpen } from '@/hooks/common/useOpen';
 import { WorkspaceListItemDto } from '@/types/Workspace';
 
 const SharedHouseholdTab = () => {

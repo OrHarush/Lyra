@@ -1,6 +1,6 @@
-import { Box, IconButton, alpha, useTheme } from '@mui/material';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { alpha, Box, IconButton, useTheme } from '@mui/material';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 

@@ -1,4 +1,4 @@
-import { Typography, alpha, useTheme } from '@mui/material';
+import { alpha, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
 import Column from '@/components/shared/layout/containers/Column';

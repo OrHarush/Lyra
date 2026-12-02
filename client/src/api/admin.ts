@@ -1,6 +1,6 @@
-import api from './axios';
-
 import { API_ROUTES } from '@/constants/Routes';
+
+import api from './axios';
 
 export const downloadFullBackup = async () => {
   const response = await api.get(API_ROUTES.ADMIN_BACKUP, { responseType: 'blob' });

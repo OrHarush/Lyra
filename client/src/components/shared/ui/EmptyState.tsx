@@ -8,6 +8,7 @@ export interface EmptyStateAction {
   label: string;
   onClick: () => void;
   variant?: 'contained' | 'outlined';
+  tourId?: string;
 }
 
 interface EmptyStateProps {
@@ -41,7 +42,11 @@ const EmptyState = ({ icon: Icon, title, description, action, isMuted = false }:
           {description}
         </Typography>
         {action && (
-          <Button variant={action.variant ?? 'contained'} onClick={action.onClick}>
+          <Button
+            variant={action.variant ?? 'contained'}
+            onClick={action.onClick}
+            data-tour={action.tourId}
+          >
             {action.label}
           </Button>
         )}

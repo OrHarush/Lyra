@@ -23,7 +23,10 @@ export type AnalyticsEventType =
   | 'workspace_left'
   | 'workspace_deleted'
   | 'member_removed'
-  | 'workspace_switched';
+  | 'workspace_switched'
+  | 'announcement_opened'
+  | 'announcement_tour_completed'
+  | 'announcement_tour_skipped';
 
 export interface RecentActivityDto {
   userName: string;

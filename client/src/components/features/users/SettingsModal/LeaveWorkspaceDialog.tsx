@@ -11,9 +11,9 @@ import { useTranslation } from 'react-i18next';
 
 import { downloadWorkspaceData } from '@/api/users';
 import LyraDialog, { BaseDialogProps } from '@/components/dialogs/LyraDialog';
+import { useLeaveWorkspace } from '@/components/features/users/SettingsModal/hooks/useLeaveWorkspace';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
-import { useLeaveWorkspace } from '@/components/features/users/SettingsModal/hooks/useLeaveWorkspace';
 import { useSnackbar } from '@/providers/SnackbarProvider';
 
 interface LeaveWorkspaceDialogProps extends BaseDialogProps {

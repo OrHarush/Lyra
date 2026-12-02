@@ -1,5 +1,6 @@
 import { ComponentType } from 'react';
 
+import AnnouncementNotificationItem from '@/components/features/notifications/AnnouncementNotificationItem';
 import BillApprovalNotificationItem from '@/components/features/notifications/BillApprovalNotificationItem';
 import { NotificationDto, NotificationItemProps } from '@/types/Notification';
 
@@ -8,4 +9,5 @@ export const NOTIFICATION_ITEMS: {
   [Type in NotificationDto['type']]: ComponentType<NotificationItemProps<Type>>;
 } = {
   billApproval: BillApprovalNotificationItem,
+  announcement: AnnouncementNotificationItem,
 };

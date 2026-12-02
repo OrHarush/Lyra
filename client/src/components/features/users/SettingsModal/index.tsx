@@ -35,14 +35,18 @@ import { isAndroidDevice, isIosDevice } from '@/utils/device';
 const isIphone = isIosDevice();
 const isAndroid = isAndroidDevice();
 
-const SettingsModal = ({ isOpen, closeDialog }: BaseDialogProps) => {
+interface SettingsModalProps extends BaseDialogProps {
+  initialTab?: SettingsTabKey;
+}
+
+const SettingsModal = ({ isOpen, closeDialog, initialTab = 'general' }: SettingsModalProps) => {
   const { t } = useTranslation('user');
   const { user, logout } = useAuth();
   const { alertSuccess, alertError } = useSnackbar();
   const [isDeletionDialogOpen, openDeletionDialog, closeDeletionDialog] = useOpen();
   const isSmallScreen = useIsSmallScreen();
 
-  const [activeTab, setActiveTab] = useState<SettingsTabKey>('general');
+  const [activeTab, setActiveTab] = useState<SettingsTabKey>(initialTab);
 
   const deleteUser = useApiMutation<void, { feedback: DeletionFeedbackPayload }>({
     method: 'delete',

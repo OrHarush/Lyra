@@ -1,6 +1,6 @@
-import RemoveIcon from '@mui/icons-material/Remove';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateCategoryDTO, CreateCategorySchema, PRESET_COLORS } from '@lyra/shared';
+import RemoveIcon from '@mui/icons-material/Remove';
 import { Box, Button, Drawer, IconButton, Typography, useTheme } from '@mui/material';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';

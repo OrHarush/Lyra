@@ -3,13 +3,15 @@
   "bellLabel_zero": "Notifications",
   "bellLabel_one": "Notifications, {{count}} item needs your action",
   "bellLabel_other": "Notifications, {{count}} items need your action",
+  "newFeaturesLabel_one": "1 new feature",
+  "newFeaturesLabel_other": "{{count}} new features",
   "sections": {
     "action": "Needs your action",
-    "update": "Updates"
+    "update": "What's new"
   },
   "empty": {
     "title": "Nothing needs you right now",
-    "body": "When a bill is waiting for your approval, it will show up here."
+    "body": "Bills waiting for your approval and new features in Lyra will show up here."
   },
   "error": {
     "title": "We couldn't load your notifications",

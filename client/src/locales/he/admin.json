@@ -98,7 +98,10 @@
       "investment_purchase_created": "רכישת השקעה",
       "investment_purchase_deleted": "מחיקת השקעה",
       "investments_page_viewed": "צפייה בהשקעות",
-      "category_trends_viewed": "צפייה במגמות"
+      "category_trends_viewed": "צפייה במגמות",
+      "announcement_opened": "פתח עדכון",
+      "announcement_tour_completed": "סיים סיור בפיצ'ר",
+      "announcement_tour_skipped": "דילג על סיור בפיצ'ר"
     }
   },
   "allUsers": {

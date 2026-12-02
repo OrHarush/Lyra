@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import CreateTransactionDialog from '@/components/features/transactions/CreateTransactionDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
-import { useOpen } from '@/hooks/common/useOpen';
 import { useRecurringSetupBanner } from '@/hooks/business/useRecurringSetupBanner';
+import { useOpen } from '@/hooks/common/useOpen';
 import { useTransactions } from '@/hooks/entities/useTransactions';
 import { useOverviewFilters } from '@/pages/Overview/OverviewFiltersProvider';
 

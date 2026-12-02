@@ -1,6 +1,6 @@
+import { fromCents } from '@lyra/shared';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { fromCents } from '@lyra/shared';
 
 import { ICategory } from '../models/Category';
 import * as budgetRepository from '../repositories/budgetRepository';

@@ -3,8 +3,8 @@ import { alpha } from '@mui/material/styles';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import Column from '@/components/shared/layout/containers/Column';
-import { householdIcons } from '@/constants/HouseholdIcons';
 import { householdIconMap } from '@/constants/householdIconMap';
+import { householdIcons } from '@/constants/HouseholdIcons';
 
 interface HouseholdIconPopoverProps {
   anchorEl: HTMLElement | null;

@@ -29,7 +29,7 @@
   },
   "connectedApps": {
     "title": "Connected apps",
-    "description": "Apps and tokens that can view your Lyra data. They can only read, never change anything.",
+    "description": "Want to ask Claude or another AI assistant about your spending? Create a token, paste it there, and it can read your data. Read-only, so it can never change anything.",
     "generateToken": "Generate token",
     "loadError": "Couldn't load your connected apps.",
     "retry": "Try again",

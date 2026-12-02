@@ -1,5 +1,4 @@
 import * as crypto from 'crypto';
-
 import dotenv from 'dotenv';
 import mongoose, { Types } from 'mongoose';
 import * as readline from 'readline';
@@ -230,7 +229,7 @@ const pickOwnedWorkspace = async (
 
   if (!personal) {
     throw new Error(
-      `Inviter owns workspaces by membership but none resolved in workspaces collection.`
+      'Inviter owns workspaces by membership but none resolved in workspaces collection.'
     );
   }
 
@@ -396,7 +395,7 @@ const printSeededTable = (
   console.log('  Invalid-token state (no seed needed)');
   console.log('==============================================================');
   console.log(`  Visit ${LOCAL_BASE_URL}/invitations/garbage`);
-  console.log(`  The GET will return 404 → page renders the "invalid link" state.`);
+  console.log('  The GET will return 404 → page renders the "invalid link" state.');
   console.log('');
   console.log('==============================================================');
   console.log('  Notes');

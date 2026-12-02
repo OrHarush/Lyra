@@ -1,7 +1,7 @@
+import { BalanceBreakdownEntry } from '@lyra/shared';
 import CancelIcon from '@mui/icons-material/Cancel';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { TableCell, TableRow, Typography } from '@mui/material';
-import { BalanceBreakdownEntry } from '@lyra/shared';
 
 import { formatBreakdownDate } from './formatBreakdownDate';
 import { formatBreakdownMoney, formatSignedBreakdownMoney } from './formatBreakdownMoney';

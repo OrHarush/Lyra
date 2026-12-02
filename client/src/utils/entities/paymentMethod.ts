@@ -1,6 +1,5 @@
-import i18n, { TFunction } from 'i18next';
-
 import { PaymentMethodType } from '@lyra/shared';
+import i18n, { TFunction } from 'i18next';
 
 import { PaymentMethodDto } from '@/types/PaymentMethod';
 

@@ -95,7 +95,7 @@ export const getDebugSnapshots = asyncHandler(async (req: Request, res: Response
 });
 
 export const deleteDebugSnapshot = asyncHandler(async (req: Request, res: Response) => {
-  const deleted = await debugSnapshotRepository.removeById(req.params.id, req.userId);
+  const deleted = await debugSnapshotRepository.removeById(req.params.id as string, req.userId);
 
   if (!deleted) {
     throw ApiError.notFound('Snapshot not found');

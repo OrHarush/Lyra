@@ -2,6 +2,7 @@ import { FixedExpenseKind } from '@lyra/shared';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TOUR_TARGETS } from '@/components/features/tour/tourTargets';
 import CreateTransactionDialog from '@/components/features/transactions/CreateTransactionDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import PageLayout from '@/components/shared/layout/page/PageLayout';
@@ -123,7 +124,9 @@ const FixedExpensesPage = () => {
         <FixedExpensesMobileTitle />
         {renderContent()}
       </Column>
-      {!isSmallScreen && <ActionFab onClick={openCreateDialog} />}
+      {!isSmallScreen && (
+        <ActionFab onClick={openCreateDialog} tourId={TOUR_TARGETS.fixedExpensesAdd} />
+      )}
       {openGroup && (
         <GroupDialog
           isOpen

@@ -6,10 +6,10 @@ import { Divider, ListItemIcon, Menu, MenuItem, Typography } from '@mui/material
 import { useTranslation } from 'react-i18next';
 
 import HelpModal from '@/components/features/users/HelpModal';
-import SettingsModal from '@/components/features/users/SettingsModal';
 import LegalModal from '@/components/legal/LegalModal';
 import { useOpen } from '@/hooks/common/useOpen';
 import { useAuth } from '@/providers/AuthProvider';
+import { useSettingsDialog } from '@/providers/SettingsDialogProvider';
 
 interface UserMenuProps {
   anchorEl: HTMLElement | null;
@@ -19,7 +19,7 @@ interface UserMenuProps {
 const UserMenu = ({ anchorEl, setAnchorEl }: UserMenuProps) => {
   const { t } = useTranslation(['sidebar', 'user']);
   const { user, logout } = useAuth();
-  const [isSettingsOpen, openSettings, closeSettings] = useOpen();
+  const { openSettings } = useSettingsDialog();
   const [isHelpOpen, openHelp, closeHelp] = useOpen();
   const [isAccessibilityOpen, openAccessibility, closeAccessibility] = useOpen();
 
@@ -108,7 +108,6 @@ const UserMenu = ({ anchorEl, setAnchorEl }: UserMenuProps) => {
           {t('actions.logout')}
         </MenuItem>
       </Menu>
-      {isSettingsOpen && <SettingsModal isOpen={isSettingsOpen} closeDialog={closeSettings} />}
       {isHelpOpen && <HelpModal isOpen={isHelpOpen} closeDialog={closeHelp} />}
       {isAccessibilityOpen && (
         <LegalModal
