@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build shared
+        run: npm run build -w shared
+
+      - name: Shared tests
+        run: npm test -w shared
+
+      - name: Server typecheck
+        run: npm run typecheck -w server
+
+      - name: Server lint
+        run: npm run lint -w server
+
+      - name: Server tests
+        run: npm test -w server
+
+      - name: Client lint
+        run: npm run lint -w client
+
+      - name: Client build
+        run: npm run build:no-prerender -w client
