@@ -372,7 +372,7 @@ export const splitTemplate = async (
 
   const newTemplate = await recurringTemplateRepository.insert(newTemplateData);
 
-  const newTemplateId = (newTemplate._id as Types.ObjectId).toString();
+  const newTemplateId = String(newTemplate._id);
   const isBill = newTemplateData.kind === 'bill';
 
   if (isBill) {
