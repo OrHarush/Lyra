@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import Transaction from '../../../src/models/Transaction';
 import User from '../../../src/models/User';
 import Workspace from '../../../src/models/Workspace';
 import WorkspaceInvitation from '../../../src/models/WorkspaceInvitation';
 import WorkspaceMember from '../../../src/models/WorkspaceMember';
-import Transaction from '../../../src/models/Transaction';
 import { asUser } from '../helpers/api';
 import {
   createAccount,

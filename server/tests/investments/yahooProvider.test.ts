@@ -1,5 +1,5 @@
-import YahooFinance from 'yahoo-finance2';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import YahooFinance from 'yahoo-finance2';
 
 import { normalizeCurrency, normalizePrice } from '../../src/services/investments/marketData/currencyNormalization';
 import { YahooMarketDataProvider } from '../../src/services/investments/marketData/YahooMarketDataProvider';

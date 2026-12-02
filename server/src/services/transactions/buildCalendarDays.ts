@@ -2,13 +2,13 @@ import { fromCents } from '@lyra/shared';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 
+import { ITransactionPopulated } from '../../types/Transaction';
 import {
   CalendarBalanceContext,
   CalendarDay,
   CalendarEvent,
   DatedCalendarEvent,
 } from '../../types/TransactionCalendar';
-import { ITransactionPopulated } from '../../types/Transaction';
 import { getEffectiveBalanceDate } from '../../utils/transaction';
 import { buildDailyBalances } from './buildDailyBalances';
 

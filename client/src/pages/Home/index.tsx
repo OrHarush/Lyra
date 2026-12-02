@@ -10,8 +10,7 @@ import HowItWorksSection from '@/pages/Home/HowItWorksSection';
 import LandingNavbar from '@/pages/Home/LandingNavbar';
 import TestimonialsSection from '@/pages/Home/TestimonialsSection';
 
-const HomePage = () => {
-  return (
+const HomePage = () => (
     <>
       <LandingNavbar />
       <ScrollableColumn component={'main'} sx={{ pb: 4, pr: 0 }}>
@@ -27,6 +26,5 @@ const HomePage = () => {
       </ScrollableColumn>
     </>
   );
-};
 
 export default HomePage;

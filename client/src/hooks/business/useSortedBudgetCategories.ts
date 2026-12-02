@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 
+import { useCategoryName } from '@/hooks/entities/useCategoryName';
 import { BudgetDto } from '@/types/Budget';
 import { CategoryDto } from '@/types/Category';
 import { TransactionDto } from '@/types/Transaction';
-import { useCategoryName } from '@/hooks/entities/useCategoryName';
 import {
   calculateCategorySpent,
   transformAndSortCategoriesWithBudgets,

@@ -1,4 +1,4 @@
-import { alpha, Alert, Box, Snackbar, useTheme } from '@mui/material';
+import { Alert, alpha, Box, Snackbar, useTheme } from '@mui/material';
 import { createContext, ReactNode, useContext, useState } from 'react';
 
 const AUTO_HIDE_DURATION = 4000;

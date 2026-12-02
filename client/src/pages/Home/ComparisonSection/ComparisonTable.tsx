@@ -1,11 +1,11 @@
 import {
+  alpha,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
   Typography,
-  alpha,
   useTheme,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';

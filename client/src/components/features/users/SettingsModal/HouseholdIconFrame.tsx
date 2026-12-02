@@ -2,8 +2,8 @@ import { Box, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ElementType } from 'react';
 
-import { DEFAULT_HOUSEHOLD_ICON } from '@/constants/HouseholdIcons';
 import { householdIconMap } from '@/constants/householdIconMap';
+import { DEFAULT_HOUSEHOLD_ICON } from '@/constants/HouseholdIcons';
 
 interface HouseholdIconFrameProps {
   icon?: string;

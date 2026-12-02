@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import { ROUTES } from '@/constants/Routes';
-import { useAcceptInvitation, AcceptInvitationErrorCode } from '@/pages/Invitation/hooks/useAcceptInvitation';
+import { AcceptInvitationErrorCode,useAcceptInvitation } from '@/pages/Invitation/hooks/useAcceptInvitation';
 import { useDeclineInvitation } from '@/pages/Invitation/hooks/useDeclineInvitation';
 import InvitationActionablePersonHeader from '@/pages/Invitation/InvitationActionablePersonHeader';
 import InvitationFooterStrip from '@/pages/Invitation/InvitationFooterStrip';

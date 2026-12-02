@@ -15,8 +15,7 @@ const QuickChip = ({
   isActive = false,
   onClick,
   startAdornment,
-}: QuickChipProps) => {
-  return (
+}: QuickChipProps) => (
     <ButtonBase
       onClick={onClick}
       sx={{
@@ -52,6 +51,5 @@ const QuickChip = ({
       </Typography>
     </ButtonBase>
   );
-};
 
 export default QuickChip;

@@ -2,8 +2,8 @@ import { Box } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ElementType } from 'react';
 
-import { DEFAULT_HOUSEHOLD_ICON } from '@/constants/HouseholdIcons';
 import { householdIconMap } from '@/constants/householdIconMap';
+import { DEFAULT_HOUSEHOLD_ICON } from '@/constants/HouseholdIcons';
 
 const FALLBACK_COLOR = '#9ca3af';
 

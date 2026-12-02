@@ -11,8 +11,8 @@ import { useAccounts } from '@/hooks/entities/useAccounts';
 import { usePaymentMethods } from '@/hooks/entities/usePaymentMethods';
 import { useApiMutation } from '@/hooks/useApiMutation';
 import { useSnackbar } from '@/providers/SnackbarProvider';
-import { TransactionMutationResult } from '@/types/Transaction';
 import type { GhostContributionDto } from '@/types/Goal';
+import { TransactionMutationResult } from '@/types/Transaction';
 
 interface PendingContribution {
   transactionId: string;

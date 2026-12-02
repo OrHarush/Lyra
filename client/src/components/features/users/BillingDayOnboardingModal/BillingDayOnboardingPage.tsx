@@ -2,8 +2,7 @@ import Column from '@/components/shared/layout/containers/Column';
 
 import OnboardingShell from './OnboardingShell';
 
-const BillingDayOnboardingPage = () => {
-  return (
+const BillingDayOnboardingPage = () => (
     <Column
       spacing={3}
       sx={{
@@ -22,6 +21,5 @@ const BillingDayOnboardingPage = () => {
       <OnboardingShell />
     </Column>
   );
-};
 
 export default BillingDayOnboardingPage;

@@ -1,3 +1,4 @@
+import { BalanceBreakdownEntry } from '@lyra/shared';
 import {
   Table,
   TableBody,
@@ -7,7 +8,6 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { BalanceBreakdownEntry } from '@lyra/shared';
 
 import BalanceBreakdownRow from './BalanceBreakdownRow';
 

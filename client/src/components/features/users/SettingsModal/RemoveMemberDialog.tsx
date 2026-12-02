@@ -2,8 +2,8 @@ import { Button, DialogActions, DialogContent, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next';
 
 import LyraDialog, { BaseDialogProps } from '@/components/dialogs/LyraDialog';
-import Row from '@/components/shared/layout/containers/Row';
 import { useRemoveMember } from '@/components/features/users/SettingsModal/hooks/useRemoveMember';
+import Row from '@/components/shared/layout/containers/Row';
 import { useSnackbar } from '@/providers/SnackbarProvider';
 
 interface RemoveMemberDialogProps extends BaseDialogProps {

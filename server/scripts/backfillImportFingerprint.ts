@@ -1,4 +1,5 @@
 import 'dotenv/config';
+
 import mongoose from 'mongoose';
 
 import Transaction from '../src/models/Transaction';

@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 import { API_ROUTES } from '@/constants/Routes';
-import { useOpen } from '@/hooks/common/useOpen';
 import { useFetch } from '@/hooks/common/useFetch';
+import { useOpen } from '@/hooks/common/useOpen';
 import { useApiMutation } from '@/hooks/useApiMutation';
 
 interface SurveyEligibility {

@@ -29,6 +29,7 @@
   "rules": {
     "simple-import-sort/imports": "error",
     "simple-import-sort/exports": "error",
+    "jsx-a11y/no-autofocus": "off",
     "react/react-in-jsx-scope": "off",
     "react/prop-types": "off",
     "arrow-body-style": ["error", "as-needed"],
