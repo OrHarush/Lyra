@@ -66,7 +66,7 @@ const NotificationBell = () => {
           anchorOrigin={{ vertical: 'bottom', horizontal: endSide }}
           transformOrigin={{ vertical: 'top', horizontal: endSide }}
           slotProps={{
-            paper: { sx: { width: 360, maxHeight: '70vh', p: 1.5, borderRadius: 3 } },
+            paper: { sx: { width: 360, overflow: 'hidden', p: 1.5, borderRadius: 3 } },
           }}
         >
           {panel}

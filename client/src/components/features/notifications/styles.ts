@@ -29,12 +29,12 @@ export const getBellBadgesStyle = (): SxProps<Theme> => ({
   top: 2,
   insetInlineEnd: -4,
   pointerEvents: 'none',
-  '& > * + *': { marginInlineStart: '-5px' },
+  '& > * + *': { marginInlineStart: '-11px' },
 });
 
 // The ring in the paper colour keeps two overlapping badges readable as separate shapes.
 export const getBellBadgeStyle =
-  (color: 'primary' | 'error'): SxProps<Theme> =>
+  (color: 'primary' | 'error', isBehind: boolean): SxProps<Theme> =>
   theme => ({
     minWidth: 18,
     height: 18,
@@ -49,4 +49,6 @@ export const getBellBadgeStyle =
     color: theme.palette[color].contrastText,
     backgroundColor: theme.palette[color].main,
     boxShadow: `0 0 0 2px ${theme.palette.background.default}`,
+    position: 'relative',
+    zIndex: isBehind ? 0 : 1,
   });

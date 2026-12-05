@@ -5,6 +5,7 @@ import NotificationListSkeleton from '@/components/features/notifications/Notifi
 import NotificationMessage from '@/components/features/notifications/NotificationMessage';
 import NotificationSection from '@/components/features/notifications/NotificationSection';
 import Column from '@/components/shared/layout/containers/Column';
+import ScrollableColumn from '@/components/shared/layout/containers/ScrollableColumn';
 import { NotificationDto } from '@/types/Notification';
 
 interface NotificationPanelProps {
@@ -66,7 +67,9 @@ const NotificationPanel = ({
       <Typography variant="h6" fontWeight={700} sx={{ px: 1 }}>
         {t('title')}
       </Typography>
-      {renderContent()}
+      <ScrollableColumn spacing={1.5} maxHeight="calc(70vh - 80px)">
+        {renderContent()}
+      </ScrollableColumn>
     </Column>
   );
 };
