@@ -31,6 +31,7 @@ export const getBellBadgesStyle = (): SxProps<Theme> => ({
   pointerEvents: 'none',
 });
 
+// marginLeft on purpose: the RTL style plugin mirrors it, but silently drops margin-inline-start.
 // The ring in the paper colour keeps two overlapping badges readable as separate shapes.
 export const getBellBadgeStyle =
   (color: 'primary' | 'error', isBehind: boolean): SxProps<Theme> =>
@@ -50,5 +51,5 @@ export const getBellBadgeStyle =
     boxShadow: `0 0 0 2px ${theme.palette.background.default}`,
     position: 'relative',
     zIndex: isBehind ? 0 : 1,
-    marginInlineStart: isBehind ? '-13px' : 0,
+    marginLeft: isBehind ? '-13px' : 0,
   });
