@@ -4,6 +4,7 @@ export type AnalyticsEventType =
   | 'transaction_created'
   | 'transaction_updated'
   | 'transaction_deleted'
+  | 'attachment_uploaded'
   | 'recurring_created'
   | 'category_created'
   | 'csv_imported'
@@ -48,6 +49,7 @@ export interface AdminUserDto {
   email: string;
   picture?: string;
   role: UserRole;
+  isPremium: boolean;
   analyticsConsent: 'pending' | 'accepted' | 'rejected';
   createdAt: string;
   totalTransactions: number;

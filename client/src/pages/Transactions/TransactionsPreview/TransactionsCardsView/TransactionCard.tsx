@@ -6,6 +6,7 @@ import Row from '@/components/shared/layout/containers/Row';
 import CurrencyText from '@/components/shared/ui/CurrencyText';
 import SwipeableCard from '@/components/shared/ui/SwipeableCard';
 import RecurrenceBadge from '@/pages/Transactions/components/RecurrenceBadge';
+import TransactionAttachmentIcon from '@/pages/Transactions/TransactionsPreview/TransactionAttachmentIcon';
 import TransactionCategoryIcon from '@/pages/Transactions/TransactionsPreview/TransactionCategoryIcon';
 import TransactionNoteIcon from '@/pages/Transactions/TransactionsPreview/TransactionNoteIcon';
 import {
@@ -16,6 +17,8 @@ import TransactionSecondaryLine from '@/pages/Transactions/TransactionsPreview/T
 import { TransactionListColumns } from '@/pages/Transactions/useTransactionListColumns';
 import { useTransactionRow } from '@/pages/Transactions/useTransactionRow';
 import { ExpandedTransactionDto } from '@/types/Transaction';
+import { isToday } from '@/utils/date';
+import { getTransactionDisplayDate } from '@/utils/entities/transaction';
 
 interface TransactionCardProps {
   transaction: ExpandedTransactionDto;
@@ -24,10 +27,11 @@ interface TransactionCardProps {
 
 const TransactionCard = ({ transaction, columns }: TransactionCardProps) => {
   const row = useTransactionRow(transaction);
+  const isTodayTransaction = isToday(getTransactionDisplayDate(transaction));
 
   return (
     <SwipeableCard onDelete={row.deleteTransaction} minHeight={CARD_HEIGHT}>
-      <Paper onClick={row.editTransaction} sx={getCardStyle(row.needsReview)}>
+      <Paper onClick={row.editTransaction} sx={getCardStyle(row.needsReview, isTodayTransaction)}>
         <TransactionCategoryIcon Icon={row.Icon} color={row.iconColor} />
         <Column flex={1} minWidth={0}>
           <Row alignItems="center" spacing={1} minWidth={0}>
@@ -37,6 +41,12 @@ const TransactionCard = ({ transaction, columns }: TransactionCardProps) => {
             <RecurrenceBadge transaction={transaction} />
             {transaction.isAwaitingApproval && <AwaitingApprovalChip transaction={transaction} />}
             {transaction.note && <TransactionNoteIcon note={transaction.note} />}
+            {!!transaction.attachments?.length && (
+              <TransactionAttachmentIcon
+                transactionId={transaction.originalId ?? transaction._id}
+                attachments={transaction.attachments}
+              />
+            )}
           </Row>
           <TransactionSecondaryLine row={row} columns={columns} />
         </Column>

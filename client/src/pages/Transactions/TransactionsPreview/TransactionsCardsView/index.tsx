@@ -14,6 +14,7 @@ import { useCategories } from '@/hooks/entities/useCategories';
 import { useGhosts } from '@/hooks/entities/useGoals';
 import { formatGoalAmount } from '@/pages/Goals/utils/goalFormatters';
 import MobileTransactionsTotals from '@/pages/Transactions/components/MobileTransactionsTotals';
+import MobileTransactionsTotalsSkeleton from '@/pages/Transactions/components/MobileTransactionsTotalsSkeleton';
 import { useTransactionPageData } from '@/pages/Transactions/TransactionPageDataProvider';
 import FilteredEmptyState from '@/pages/Transactions/TransactionsPreview/FilteredEmptyState';
 import GhostTransactionCard from '@/pages/Transactions/TransactionsPreview/GhostTransactionCard';
@@ -125,7 +126,12 @@ const TransactionsCardsView = () => {
   };
 
   if (isLoading) {
-    return <TransactionsCardsSkeleton />;
+    return (
+      <Column spacing={1}>
+        {isSmallScreen && <MobileTransactionsTotalsSkeleton />}
+        <TransactionsCardsSkeleton />
+      </Column>
+    );
   }
 
   if (error) {

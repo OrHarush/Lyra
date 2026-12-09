@@ -108,3 +108,16 @@ export const feedbackLimiter = rateLimit({
   keyGenerator: req => req.userId ?? ipKeyGenerator(req.ip ?? '') ?? 'anonymous',
   message: 'Too much feedback submitted, please try again in an hour.',
 });
+
+/**
+ * Attachment upload rate limiter
+ * Files are up to 10MB each, so uploads are limited tighter than the general API.
+ * 30 uploads per 15 minutes per IP
+ */
+export const attachmentUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: 'Too many file uploads, please wait before uploading again.',
+});

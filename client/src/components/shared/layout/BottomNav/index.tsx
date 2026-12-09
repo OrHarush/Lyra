@@ -1,5 +1,5 @@
 import { useTheme } from '@mui/material';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -9,10 +9,11 @@ import BottomNavCreateButton from '@/components/shared/layout/BottomNav/BottomNa
 import BottomNavItem from '@/components/shared/layout/BottomNav/BottomNavItem';
 import {
   BAR_HEIGHT,
+  CENTER_SLOT_STYLE,
+  CENTER_SLOT_TRANSITION,
   getActiveIndicatorColor,
   getBottomNavContainerStyle,
   getBottomNavRowStyle,
-  getCenterSlotStyle,
   INDICATOR_INSET_BLOCK,
   INDICATOR_INSET_INLINE,
   INDICATOR_RADIUS,
@@ -73,8 +74,14 @@ const BottomNav = () => {
 
     measure();
     window.addEventListener('resize', measure);
+    // The items resize while the center slot opens or closes, so the indicator follows them.
+    const observer = new ResizeObserver(measure);
+    itemRefs.current.forEach(el => el && observer.observe(el));
 
-    return () => window.removeEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer.disconnect();
+    };
   }, [activeIndex, isSmallScreen, i18n.language]);
 
   useEffect(() => {
@@ -120,9 +127,26 @@ const BottomNav = () => {
           }}
         />
         {bottomNavItems.slice(0, 2).map((item, i) => renderItem(item, i))}
-        <Row sx={getCenterSlotStyle()}>
-          <BottomNavCreateButton onClick={primaryAction} />
-        </Row>
+        <motion.div
+          initial={false}
+          animate={{ flexGrow: primaryAction ? 1 : 0 }}
+          transition={CENTER_SLOT_TRANSITION}
+          style={CENTER_SLOT_STYLE}
+        >
+          <AnimatePresence>
+            {primaryAction && (
+              <motion.div
+                key="create"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={CENTER_SLOT_TRANSITION}
+              >
+                <BottomNavCreateButton onClick={primaryAction} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
         {bottomNavItems.slice(2).map((item, i) => renderItem(item, i + 2))}
       </Row>
     </Column>

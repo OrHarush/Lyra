@@ -52,6 +52,7 @@ const UserPreviewHeader = ({ user }: UserPreviewHeaderProps) => {
             color={isAdmin ? 'primary' : 'default'}
             label={t(`userPreview.role.${user.role}`)}
           />
+          {user.isPremium && <Chip size="small" color="secondary" label={t('userPreview.premium')} />}
           <Chip
             size="small"
             icon={<CalendarMonthOutlinedIcon />}

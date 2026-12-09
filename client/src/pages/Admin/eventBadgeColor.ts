@@ -6,6 +6,7 @@ export const EVENT_BADGE_COLOR: Record<AnalyticsEventType, ChipProps['color']> =
   transaction_created:    'success',
   transaction_updated:    'primary',
   transaction_deleted:    'error',
+  attachment_uploaded:    'info',
   recurring_created:      'info',
   csv_imported:           'warning',
   category_created:       'secondary',

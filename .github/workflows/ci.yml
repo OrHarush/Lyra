@@ -37,6 +37,15 @@ jobs:
       - name: Server tests
         run: npm test -w server
 
+      - name: Cache MongoDB binary for integration tests
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-memory-server-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Server integration tests
+        run: npm run test:integration -w server
+
       - name: Client lint
         run: npm run lint -w client
 

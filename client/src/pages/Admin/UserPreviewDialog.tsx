@@ -7,10 +7,12 @@ import LyraDialog, { BaseDialogProps } from '@/components/dialogs/LyraDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import { useAuth } from '@/providers/AuthProvider';
+import { useSnackbar } from '@/providers/SnackbarProvider';
 import { AdminUserDto } from '@/types/Admin';
 
 import ChangeUserRoleConfirmDialog from './ChangeUserRoleConfirmDialog';
 import { useAdminUserSummary } from './useAdminUserSummary';
+import { useChangeUserPremium } from './useChangeUserPremium';
 import UserActivityPills from './UserActivityPills';
 import UserPreviewHeader from './UserPreviewHeader';
 import UserSetupProgress from './UserSetupProgress';
@@ -23,7 +25,12 @@ const UserPreviewDialog = ({ isOpen, closeDialog, user }: UserPreviewDialogProps
   const { t } = useTranslation('admin');
   const { user: currentUser } = useAuth();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const { alertError } = useSnackbar();
   const { data: summary } = useAdminUserSummary(isOpen ? user?.id : undefined);
+  const changePremium = useChangeUserPremium({
+    userId: user?.id ?? '',
+    onError: () => alertError(t('userPreview.premiumError')),
+  });
 
   if (!user) {
     return null;
@@ -34,6 +41,7 @@ const UserPreviewDialog = ({ isOpen, closeDialog, user }: UserPreviewDialogProps
 
   const openRoleConfirmation = () => setIsConfirmOpen(true);
   const closeRoleConfirmation = () => setIsConfirmOpen(false);
+  const togglePremium = () => changePremium.mutate({ isPremium: !user.isPremium });
 
   return (
     <>
@@ -67,6 +75,13 @@ const UserPreviewDialog = ({ isOpen, closeDialog, user }: UserPreviewDialogProps
                 {t(isAdmin ? 'userPreview.removeAdmin' : 'userPreview.makeAdmin')}
               </Button>
             )}
+            <Button
+              variant="outlined"
+              disabled={changePremium.isPending}
+              onClick={togglePremium}
+            >
+              {t(user.isPremium ? 'userPreview.removePremium' : 'userPreview.grantPremium')}
+            </Button>
             <Button variant="outlined" color="inherit" onClick={closeDialog}>
               {t('userPreview.close')}
             </Button>

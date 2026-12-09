@@ -256,7 +256,8 @@
     "title": "Delete Recurring Transaction",
     "thisOnly": "This transaction only",
     "thisAndFuture": "This and future transactions",
-    "warning": "This action cannot be undone"
+    "warning": "This action cannot be undone",
+    "filesNote": "The files attached to this transaction will be deleted too."
   },
   "editRecurring": {
     "title": "Edit Recurring Transaction",
@@ -323,5 +324,50 @@
   "filteredEmpty": {
     "title": "No matching transactions",
     "subtitle": "Nothing in this month matches your search and filters."
+  },
+  "attachments": {
+    "add": "Add a file",
+    "takePhoto": "Take a photo",
+    "chooseFile": "Choose a file",
+    "hint": "PDF or image, up to 10MB.",
+    "privacy": "Stored encrypted, visible only to you.",
+    "privacyShared": "Stored encrypted, visible to the whole household.",
+    "openFiles_one": "Attached file",
+    "openFiles_other": "{{count}} attached files",
+    "locked": {
+      "line": "Attach receipts and payslips, available on premium accounts.",
+      "contactLink": "Contact us for details"
+    },
+    "card": {
+      "failed": "Upload failed",
+      "retry": "Retry",
+      "remove": "Remove"
+    },
+    "preview": {
+      "download": "Download",
+      "close": "Close",
+      "loadError": "We couldn't load the file",
+      "retry": "Retry",
+      "previous": "Previous file",
+      "next": "Next file"
+    },
+    "errors": {
+      "unsupportedType": "This file type isn't supported. You can attach a PDF or an image (JPG, PNG, WebP, HEIC).",
+      "tooLarge": "The file is too large. The maximum size is 10MB.",
+      "tooMany": "You can attach up to {{max}} files to a transaction.",
+      "unreadable": "We couldn't read the file. Try a different one.",
+      "uploadFailed": "The upload failed. Check your connection and try again.",
+      "notAllowed": "The file was not accepted. You can attach a PDF or an image up to 10MB.",
+      "premiumRequired": "Attaching files is available on premium accounts.",
+      "savedButUploadFailed": "The transaction was saved, but the file wasn't uploaded. You can try again from the edit screen.",
+      "removeFailed": "Couldn't remove the file. Try again."
+    },
+    "addNoteOrFile": "Add note / file"
+  },
+  "deleteWithFiles": {
+    "title": "Delete transaction with files",
+    "body_one": "This transaction has one attached file. It will be deleted with it.",
+    "body_other": "This transaction has {{count}} attached files. They will be deleted with it.",
+    "confirm": "Delete"
   }
 }

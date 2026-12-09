@@ -11,6 +11,7 @@ import * as workspaceInvitationRepository from '../repositories/workspaceInvitat
 import * as workspaceMemberRepository from '../repositories/workspaceMemberRepository';
 import * as workspaceRepository from '../repositories/workspaceRepository';
 import * as analyticsService from './analyticsService';
+import * as attachmentService from './attachmentService';
 import * as emailService from './emailService';
 import { createDefaultEntitiesForNewUser } from './userService';
 import {
@@ -495,6 +496,10 @@ export const leaveWorkspace = async (
     const result = await leaveSharedWorkspaceTx(userId, workspaceObjectId, session);
 
     await session.commitTransaction();
+
+    if (result.deleted) {
+      await attachmentService.deleteFilesForWorkspace(workspaceId);
+    }
 
     return result;
   } catch (err) {

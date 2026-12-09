@@ -23,6 +23,7 @@ import * as transactionRepository from '../repositories/transactionRepository';
 import { isCategoryCompatibleWithTransactionType } from '../utils/categoryCompatibility';
 import { fingerprintForTransaction } from '../utils/importFingerprint';
 import * as analyticsService from './analyticsService';
+import * as attachmentService from './attachmentService';
 import { syncAllAccountsForUser } from './balanceService';
 import {
   BILLS_IN_ESTIMATE,
@@ -265,6 +266,21 @@ export const createWithTransactions = async (
   return { template, transactions };
 };
 
+const deleteTemplateTransactionsFromDate = async (
+  templateId: string,
+  fromDate: Date,
+  workspaceId: string
+) => {
+  const fileIds = await attachmentService.collectFileIdsForTransactions({
+    templateId: new Types.ObjectId(templateId),
+    workspaceId: new Types.ObjectId(workspaceId),
+    date: { $gte: fromDate },
+  });
+
+  await transactionRepository.deleteByTemplateIdFromDate(templateId, fromDate, workspaceId);
+  await attachmentService.deleteFiles(fileIds);
+};
+
 export const deactivateFrom = async (
   templateId: string,
   dto: DeactivateFromDTO,
@@ -286,7 +302,7 @@ export const deactivateFrom = async (
 
   if (isDeletingFromStart) {
     await recurringTemplateRepository.updateById(templateId, { isActive: false }, workspaceId);
-    await transactionRepository.deleteByTemplateIdFromDate(
+    await deleteTemplateTransactionsFromDate(
       templateId,
       existing.startDate,
       workspaceId
@@ -298,7 +314,7 @@ export const deactivateFrom = async (
       { endDate: endOfPrevMonth },
       workspaceId
     );
-    await transactionRepository.deleteByTemplateIdFromDate(
+    await deleteTemplateTransactionsFromDate(
       templateId,
       fromPoint.toDate(),
       workspaceId
@@ -385,7 +401,7 @@ export const splitTemplate = async (
       workspaceId
     );
   } else {
-    await transactionRepository.deleteByTemplateIdFromDate(
+    await deleteTemplateTransactionsFromDate(
       templateId,
       splitPoint.toDate(),
       workspaceId

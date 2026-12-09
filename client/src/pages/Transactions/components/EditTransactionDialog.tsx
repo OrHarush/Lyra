@@ -18,6 +18,7 @@ import { API_ROUTES } from '@/constants/Routes';
 import { ApiResponse } from '@/hooks/common/useFetch';
 import { useIsSmallScreen } from '@/hooks/common/useIsSmallScreen';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useAttachmentItems } from '@/pages/Transactions/components/Attachments/useAttachmentItems';
 import EditRecurringTransactionDialog from '@/pages/Transactions/components/EditRecurringTransactionDialog';
 import TransactionForm from '@/pages/Transactions/components/TransactionForm';
 import { useSnackbar } from '@/providers/SnackbarProvider';
@@ -43,6 +44,11 @@ const EditTransactionDialog = ({
   const [pendingData, setPendingData] = useState<TransactionFormValues | null>(null);
   const isSmallScreen = useIsSmallScreen();
   const queryClient = useQueryClient();
+  const realTransactionId = transaction.originalId ?? transaction._id;
+  const attachments = useAttachmentItems({
+    transactionId: realTransactionId,
+    initialAttachments: transaction.attachments,
+  });
 
   const methods = useForm<TransactionFormValues>({
     resolver: zodResolver(TransactionFormSchema),
@@ -163,7 +169,12 @@ const EditTransactionDialog = ({
         >
           <form onSubmit={methods.handleSubmit(submitEdit)} noValidate>
             <DialogContent sx={{ pt: 1 }}>
-              <TransactionForm disableTypeSelector hideRecurrence />
+              <TransactionForm
+                disableTypeSelector
+                hideRecurrence
+                attachments={transaction.isVirtual ? undefined : attachments}
+                attachmentsTransactionId={realTransactionId}
+              />
             </DialogContent>
             <DialogActions>
               <Button onClick={closeDialog} variant="outlined">

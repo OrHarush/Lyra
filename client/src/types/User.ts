@@ -6,6 +6,7 @@ export interface UserDto {
   name: string;
   picture?: string;
   role: UserRole;
+  isPremium?: boolean;
   acceptedTermsAt?: string;
   consentVersion?: string;
   displayCurrency?: string;

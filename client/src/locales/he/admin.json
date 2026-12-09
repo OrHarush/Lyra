@@ -157,6 +157,10 @@
       "recurring": "קבועה",
       "goal": "יעד"
     },
-    "setupComplete": "סיים את ההגדרה"
+    "setupComplete": "סיים את ההגדרה",
+    "premium": "פרימיום",
+    "grantPremium": "הענקת פרימיום",
+    "removePremium": "הסרת פרימיום",
+    "premiumError": "לא הצלחנו לשנות את מצב הפרימיום. נסו שוב."
   }
 }

@@ -19,6 +19,7 @@ import { useIsSmallScreen } from '@/hooks/common/useIsSmallScreen';
 import { useAccounts } from '@/hooks/entities/useAccounts';
 import { usePaymentMethods } from '@/hooks/entities/usePaymentMethods';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useAttachmentItems } from '@/pages/Transactions/components/Attachments/useAttachmentItems';
 import TransactionForm from '@/pages/Transactions/components/TransactionForm';
 import { useSnackbar } from '@/providers/SnackbarProvider';
 import { TransactionMutationResult } from '@/types/Transaction';
@@ -63,6 +64,7 @@ const CreateTransactionDialog = ({
   const { paymentMethods, primaryPaymentMethod } = usePaymentMethods();
   const isSmallScreen = useIsSmallScreen();
   const queryClient = useQueryClient();
+  const attachments = useAttachmentItems({});
 
   const methods = useForm<TransactionFormValues>({
     resolver: zodResolver(TransactionFormSchema),
@@ -112,11 +114,14 @@ const CreateTransactionDialog = ({
   const createNewTransaction = async (data: TransactionFormValues) => {
     const isRecurring = data.recurrence !== 'None';
 
+    let createdTransactionId: string | undefined;
+
     try {
       if (isRecurring) {
         await createRecurringTemplate.mutateAsync(mapToRecurringTemplatePayload(data));
       } else {
-        await createTransaction.mutateAsync(mapToCreatePayload(data));
+        const created = await createTransaction.mutateAsync(mapToCreatePayload(data));
+        createdTransactionId = created.data.transaction._id;
       }
 
       const selectedPm = paymentMethods.find(pm => pm._id === data.paymentMethod);
@@ -135,6 +140,22 @@ const CreateTransactionDialog = ({
     } catch (err) {
       alertError(t('messages.createError'));
       console.error('❌ Failed to create transaction:', err);
+
+      return;
+    }
+
+    await uploadAttachmentsAfterCreate(createdTransactionId);
+  };
+
+  const uploadAttachmentsAfterCreate = async (transactionId?: string) => {
+    if (!transactionId) {
+      return;
+    }
+
+    const failedCount = await attachments.uploadPending(transactionId);
+
+    if (failedCount > 0) {
+      alertError(t('attachments.errors.savedButUploadFailed'));
     }
   };
 
@@ -147,7 +168,7 @@ const CreateTransactionDialog = ({
         onSubmit={createNewTransaction}
         maxWidth={isSmallScreen ? 'xs' : 'sm'}
       >
-        <TransactionForm showQuickChips />
+        <TransactionForm showQuickChips attachments={attachments} />
       </FormDialog>
     </FormProvider>
   );

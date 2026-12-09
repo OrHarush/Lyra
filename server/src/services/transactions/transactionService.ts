@@ -30,6 +30,7 @@ import {
 } from '../../utils/transaction';
 import * as accountService from '../accountService';
 import * as analyticsService from '../analyticsService';
+import * as attachmentService from '../attachmentService';
 import { findScheduledTransactions } from '../balance/findScheduledTransactions';
 import { computeAccountBalance, getBalanceForecast, syncAccountBalance } from '../balanceService';
 import { confirmsAwaitingBill } from '../bills/billApproval';
@@ -445,6 +446,7 @@ export const deleteTransaction = async (id: string, workspaceId: string, userId:
     throw ApiError.internal('Unexpected error deleting transaction');
   }
 
+  await attachmentService.deleteFiles((existing.attachments ?? []).map(file => file.fileId));
   invalidateQuickChipsCache(workspaceId);
   await syncBalanceFor(workspaceId, [
     existing.account?._id.toString(),

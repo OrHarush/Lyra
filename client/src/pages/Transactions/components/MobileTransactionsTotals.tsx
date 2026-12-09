@@ -10,7 +10,7 @@ interface MobileTransactionsTotalsProps {
 const MobileTransactionsTotals = ({ totals }: MobileTransactionsTotalsProps) => (
   <Paper
     elevation={0}
-    sx={{ display: 'flex', flexShrink: 0, py: 1.5, borderRadius: '16px' }}
+    sx={{ display: 'flex', flexShrink: 0, py: 0.75, borderRadius: '12px' }}
   >
     <MobileTransactionsTotal
       labelKey="typeToggle.income"

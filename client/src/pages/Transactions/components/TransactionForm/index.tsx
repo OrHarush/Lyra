@@ -11,6 +11,8 @@ import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import DayDateSelector from '@/components/shared/ui/DayDateSelector';
 import { useIsSmallScreen } from '@/hooks/common/useIsSmallScreen';
+import { AttachmentsController } from '@/pages/Transactions/components/Attachments/attachmentItems';
+import AttachmentsSection from '@/pages/Transactions/components/Attachments/AttachmentsSection';
 import AccountSection from '@/pages/Transactions/components/TransactionForm/AccountSection';
 import AddNoteSection from '@/pages/Transactions/components/TransactionForm/AddNoteSection';
 import BillingCycleHint from '@/pages/Transactions/components/TransactionForm/BillingCycleHint';
@@ -18,6 +20,7 @@ import ClassificationSection from '@/pages/Transactions/components/TransactionFo
 import EstimatedAmountHint from '@/pages/Transactions/components/TransactionForm/EstimatedAmountHint';
 import FixedExpenseSection from '@/pages/Transactions/components/TransactionForm/FixedExpenseSection';
 import FrequencyToggle from '@/pages/Transactions/components/TransactionForm/FrequencyToggle';
+import NoteAndFileSection from '@/pages/Transactions/components/TransactionForm/NoteAndFileSection';
 import PaymentSection from '@/pages/Transactions/components/TransactionForm/PaymentSection';
 import PreviousMonthCheckboxRow from '@/pages/Transactions/components/TransactionForm/PreviousMonthCheckboxRow';
 import PreviousMonthCollapse from '@/pages/Transactions/components/TransactionForm/PreviousMonthCollapse';
@@ -66,10 +69,14 @@ const TransactionForm = ({
   disableTypeSelector = false,
   hideRecurrence = false,
   showQuickChips = false,
+  attachments,
+  attachmentsTransactionId,
 }: {
   disableTypeSelector?: boolean;
   hideRecurrence?: boolean;
   showQuickChips?: boolean;
+  attachments?: AttachmentsController;
+  attachmentsTransactionId?: string;
 }) => {
   const { t } = useTranslation('transactions');
   const {
@@ -84,6 +91,10 @@ const TransactionForm = ({
   const [activeChipId, setActiveChipId] = useState<string | null>(null);
 
   const isRecurring = !hideRecurrence && recurrence !== 'None';
+  const showAttachments = !!attachments && !isRecurring;
+  const attachmentsSection = showAttachments ? (
+    <AttachmentsSection controller={attachments} transactionId={attachmentsTransactionId} />
+  ) : null;
   const isTransfer = transactionType === 'Transfer';
 
   const selectedDate = date && dayjs(date).isValid() ? dayjs(date) : dayjs();
@@ -170,7 +181,14 @@ const TransactionForm = ({
         <PreviousMonthCollapse />
         {!hideRecurrence && <FrequencyToggle />}
         {!hideRecurrence && <FixedExpenseSection />}
-        <AddNoteSection />
+        {showAttachments ? (
+          <NoteAndFileSection
+            attachments={attachments}
+            attachmentsTransactionId={attachmentsTransactionId}
+          />
+        ) : (
+          <AddNoteSection />
+        )}
       </Column>
     );
   }
@@ -216,6 +234,7 @@ const TransactionForm = ({
         placeholder={t('fields.notePlaceholder')}
         maxLength={200}
       />
+      {attachmentsSection}
     </Column>
   );
 };

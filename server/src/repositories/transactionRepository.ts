@@ -1,8 +1,13 @@
+import { ATTACHMENT_MAX_PER_TRANSACTION } from '@lyra/shared';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { ClientSession, Types } from 'mongoose';
 
-import Transaction, { AUTOMATION_SOURCES, ITransaction } from '../models/Transaction';
+import Transaction, {
+  AUTOMATION_SOURCES,
+  ITransaction,
+  ITransactionAttachment,
+} from '../models/Transaction';
 import { GetTransactionsOptions } from '../schemas/transactionSchemas';
 import { ITransactionPopulated } from '../types/Transaction';
 import { buildTransactionQuery } from '../utils/transaction';
@@ -274,7 +279,7 @@ export const reassignAccount = async (workspaceId: string, oldId: string, newId:
   }
 };
 
-export const removeTransfersBetween = async (
+export const transfersBetweenFilter = (
   workspaceId: string,
   firstAccountId: string,
   secondAccountId: string
@@ -282,15 +287,21 @@ export const removeTransfersBetween = async (
   const first = new Types.ObjectId(firstAccountId);
   const second = new Types.ObjectId(secondAccountId);
 
-  return Transaction.deleteMany({
+  return {
     workspaceId: new Types.ObjectId(workspaceId),
     type: 'Transfer',
     $or: [
       { fromAccount: first, toAccount: second },
       { fromAccount: second, toAccount: first },
     ],
-  });
+  };
 };
+
+export const removeTransfersBetween = async (
+  workspaceId: string,
+  firstAccountId: string,
+  secondAccountId: string
+) => Transaction.deleteMany(transfersBetweenFilter(workspaceId, firstAccountId, secondAccountId));
 
 export interface QuickChipAggregation {
   name: string;
@@ -373,4 +384,45 @@ export const aggregateFrequentExpensePatterns = async (
       },
     },
   ]);
+};
+
+const lastAttachmentSlotKey = `attachments.${ATTACHMENT_MAX_PER_TRANSACTION - 1}`;
+
+export const findAttachments = async (id: string, workspaceId: string) =>
+  Transaction.findOne({ _id: id, workspaceId: new Types.ObjectId(workspaceId) })
+    .select('attachments')
+    .lean<{ attachments?: ITransactionAttachment[] }>()
+    .exec();
+
+// The guard on the last slot makes the cap atomic: two concurrent uploads can't both pass it.
+export const pushAttachment = async (
+  id: string,
+  workspaceId: string,
+  attachment: ITransactionAttachment
+): Promise<boolean> => {
+  const result = await Transaction.updateOne(
+    {
+      _id: id,
+      workspaceId: new Types.ObjectId(workspaceId),
+      [lastAttachmentSlotKey]: { $exists: false },
+    },
+    { $push: { attachments: attachment } }
+  );
+
+  return result.modifiedCount === 1;
+};
+
+export const pullAttachment = (id: string, workspaceId: string, fileId: Types.ObjectId) =>
+  Transaction.updateOne(
+    { _id: id, workspaceId: new Types.ObjectId(workspaceId) },
+    { $pull: { attachments: { fileId } } }
+  );
+
+export const findAttachmentFileIds = async (filter: object): Promise<Types.ObjectId[]> => {
+  const rows = await Transaction.find({ ...filter, 'attachments.0': { $exists: true } })
+    .select('attachments.fileId')
+    .lean<{ attachments: Pick<ITransactionAttachment, 'fileId'>[] }[]>()
+    .exec();
+
+  return rows.flatMap(row => row.attachments.map(attachment => attachment.fileId));
 };

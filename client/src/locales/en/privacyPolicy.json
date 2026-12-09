@@ -21,7 +21,7 @@
       },
       "financial": {
         "title": "Financial Data",
-        "body": "All financial data in Lyra is manually entered by you. We do not connect to banks, scrape financial institutions, use open banking APIs, or import data automatically. Your data is used only to display insights within the application."
+        "body": "All financial data in Lyra is manually entered by you. We do not connect to banks, scrape financial institutions, use open banking APIs, or import data automatically. Your data is used only to display insights within the application. Premium accounts can also attach files (PDFs or images, such as receipts and payslips) to transactions. These files are stored encrypted on the same servers, are visible only to you and, in a shared household, its members, and are deleted when you delete the transaction or your account."
       },
       "technical": {
         "title": "Technical Data",

@@ -7,7 +7,7 @@ import { restoreDebugSnapshot } from '../jobs/restoreDebugSnapshotJob';
 import { runForDebugUser } from '../jobs/runForDebugUserJob';
 import { asyncHandler } from '../middlewares/asyncHandler';
 import * as debugSnapshotRepository from '../repositories/debugSnapshotRepository';
-import { ChangeUserRoleBody } from '../schemas/adminSchemas';
+import { ChangeUserPremiumBody, ChangeUserRoleBody } from '../schemas/adminSchemas';
 import * as adminService from '../services/adminService';
 import * as adminSnapshotService from '../services/adminSnapshotService';
 import * as retentionService from '../services/retentionService';
@@ -71,6 +71,13 @@ export const getUserSummary = asyncHandler(async (req: Request, res: Response) =
 export const changeUserRole = asyncHandler(async (req: Request, res: Response) => {
   const { role } = req.validatedBody as ChangeUserRoleBody;
   const result = await adminService.changeUserRole(req.userId, req.params.id as string, role);
+
+  return ApiResponse.ok(res, result);
+});
+
+export const changeUserPremium = asyncHandler(async (req: Request, res: Response) => {
+  const { isPremium } = req.validatedBody as ChangeUserPremiumBody;
+  const result = await adminService.changeUserPremium(req.userId, req.params.id as string, isPremium);
 
   return ApiResponse.ok(res, result);
 });

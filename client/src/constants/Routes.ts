@@ -56,6 +56,9 @@ export const API_ROUTES = {
 
   TRANSACTIONS: '/api/transactions',
   CATEGORY_TRENDS: '/api/transactions/category-trends',
+  TRANSACTION_ATTACHMENTS: (id: string) => `/api/transactions/${id}/attachments`,
+  TRANSACTION_ATTACHMENT: (id: string, fileId: string) =>
+    `/api/transactions/${id}/attachments/${fileId}`,
   TRANSACTIONS_RECENT: (accountId: string, limit: number) =>
     `/api/transactions?${new URLSearchParams({ accountIds: accountId, page: '1', limit: String(limit), sort: 'desc' })}`,
   TRANSACTIONS_EXPORT: (month: string) => `/api/transactions/export?month=${month}`,
@@ -138,6 +141,7 @@ export const API_ROUTES = {
   ADMIN_USERS: '/api/admin/users',
   ADMIN_USER_SUMMARY: (userId: string) => `/api/admin/users/${userId}/summary`,
   ADMIN_USER_ROLE: (userId: string) => `/api/admin/users/${userId}/role`,
+  ADMIN_USER_PREMIUM: (userId: string) => `/api/admin/users/${userId}/premium`,
   ADMIN_BACKUP: '/api/admin/backup',
   ADMIN_RECENT_ACTIVITY: (cursor?: string, limit?: number) => {
     const params = new URLSearchParams();

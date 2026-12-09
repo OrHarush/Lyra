@@ -6,6 +6,7 @@ import { IAccount } from '../models/Account';
 import * as accountRepository from '../repositories/accountRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import * as analyticsService from './analyticsService';
+import * as attachmentService from './attachmentService';
 import { setBalanceCheckpoint, syncAccountBalance } from './balanceService';
 import { assertRefsBelongToWorkspace } from './workspaceRefsService';
 
@@ -112,7 +113,11 @@ export const setPrimary = async (id: string, workspaceId: string) => {
 
 // Transfers between the two accounts would become transfers from an account to itself.
 const moveTransactions = async (workspaceId: string, fromId: string, toId: string) => {
+  const fileIds = await attachmentService.collectFileIdsForTransactions(
+    transactionRepository.transfersBetweenFilter(workspaceId, fromId, toId)
+  );
   await transactionRepository.removeTransfersBetween(workspaceId, fromId, toId);
+  await attachmentService.deleteFiles(fileIds);
   await transactionRepository.reassignAccount(workspaceId, fromId, toId);
   await syncAccountBalance(workspaceId, toId);
 };

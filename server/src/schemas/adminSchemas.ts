@@ -5,3 +5,9 @@ export const ChangeUserRoleSchema = z.object({
 });
 
 export type ChangeUserRoleBody = z.infer<typeof ChangeUserRoleSchema>;
+
+export const ChangeUserPremiumSchema = z.object({
+  isPremium: z.boolean(),
+});
+
+export type ChangeUserPremiumBody = z.infer<typeof ChangeUserPremiumSchema>;

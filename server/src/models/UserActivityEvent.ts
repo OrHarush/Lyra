@@ -6,7 +6,9 @@ export type UserActivityType =
   | 'SHORTCUT_TOKEN_ISSUED'
   | 'SHORTCUT_TOKEN_REVOKED'
   | 'ADMIN_ROLE_GRANTED'
-  | 'ADMIN_ROLE_REVOKED';
+  | 'ADMIN_ROLE_REVOKED'
+  | 'PREMIUM_GRANTED'
+  | 'PREMIUM_REVOKED';
 
 // Audit collection: security-relevant "who did what" (logins, exports, token and role changes).
 export interface IUserActivityEvent {
@@ -45,6 +47,8 @@ const UserActivityEventSchema = new Schema<IUserActivityEvent>(
         'SHORTCUT_TOKEN_REVOKED',
         'ADMIN_ROLE_GRANTED',
         'ADMIN_ROLE_REVOKED',
+        'PREMIUM_GRANTED',
+        'PREMIUM_REVOKED',
       ],
       required: true,
     },
