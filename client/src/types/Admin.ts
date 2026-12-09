@@ -1,3 +1,5 @@
+import { UserRole } from '@lyra/shared';
+
 export type AnalyticsEventType =
   | 'transaction_created'
   | 'transaction_updated'
@@ -45,10 +47,21 @@ export interface AdminUserDto {
   name: string;
   email: string;
   picture?: string;
+  role: UserRole;
+  analyticsConsent: 'pending' | 'accepted' | 'rejected';
   createdAt: string;
   totalTransactions: number;
   lastActiveAt?: string;
   hasCompletedOnboarding: boolean;
+}
+
+export interface AdminUserSummaryDto {
+  transactions: number;
+  recurring: number;
+  budgets: number;
+  goals: number;
+  investments: number;
+  households: number;
 }
 
 export interface AnalyticsOverviewDto {

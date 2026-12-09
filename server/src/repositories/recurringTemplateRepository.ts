@@ -140,3 +140,6 @@ export const remove = async (id: string, workspaceId: string) =>
 
 export const deleteMany = (filter: object, session?: ClientSession) =>
   RecurringTemplate.deleteMany(filter).session(session ?? null);
+
+export const countByUser = async (userId: string): Promise<number> =>
+  RecurringTemplate.countDocuments({ userId: new Types.ObjectId(userId) });

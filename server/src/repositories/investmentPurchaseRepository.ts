@@ -85,3 +85,6 @@ export const deleteAllByUser = async (userId: string, session?: ClientSession) =
     { session }
   ).exec();
 };
+
+export const countByUser = async (userId: string): Promise<number> =>
+  InvestmentPurchaseModel.countDocuments({ userId: new Types.ObjectId(userId) });

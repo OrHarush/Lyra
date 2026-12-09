@@ -117,3 +117,6 @@ export const deleteMany = (filter: object, session?: ClientSession) =>
 
 export const findAllByWorkspace = async (workspaceId: string) =>
   Budget.find({ workspaceId: new Types.ObjectId(workspaceId) }).lean<IBudget[]>().exec();
+
+export const countByUser = async (userId: string): Promise<number> =>
+  Budget.countDocuments({ userId: new Types.ObjectId(userId) });

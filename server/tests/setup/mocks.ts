@@ -17,6 +17,12 @@ vi.mock('../../src/services/userService', async importOriginal => ({
   getCurrentUserById: vi.fn(async (userId: string) => ({ id: userId })),
 }));
 
+// requireAdmin reads the role from the DB; the unit tests have no DB, so the id decides the role.
+vi.mock('../../src/repositories/userRepository', async importOriginal => ({
+  ...(await importOriginal<object>()),
+  findRoleById: vi.fn(async (userId: string) => (userId === 'admin-1' ? 'admin' : 'user')),
+}));
+
 vi.mock('../../src/services/shortcutService', async importOriginal => ({
   ...(await importOriginal<object>()),
   validateShortcutToken: vi.fn(async (token: string) => {

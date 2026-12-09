@@ -136,6 +136,8 @@ export const API_ROUTES = {
 
   ADMIN: '/api/admin',
   ADMIN_USERS: '/api/admin/users',
+  ADMIN_USER_SUMMARY: (userId: string) => `/api/admin/users/${userId}/summary`,
+  ADMIN_USER_ROLE: (userId: string) => `/api/admin/users/${userId}/role`,
   ADMIN_BACKUP: '/api/admin/backup',
   ADMIN_RECENT_ACTIVITY: (cursor?: string, limit?: number) => {
     const params = new URLSearchParams();

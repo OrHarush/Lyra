@@ -1,3 +1,4 @@
+import { UserRole } from '@lyra/shared';
 import { ClientSession, HydratedDocument, Types } from 'mongoose';
 
 import User, { IUser } from '../models/User';
@@ -71,6 +72,8 @@ export interface AdminUserRow {
   name: string;
   email: string;
   picture?: string;
+  role: UserRole;
+  analyticsConsent: IUser['analyticsConsent'];
   createdAt: Date;
   lastActiveAt?: Date;
   hasCompletedOnboarding: boolean;
@@ -79,8 +82,17 @@ export interface AdminUserRow {
 export const findAllForAdmin = async (): Promise<AdminUserRow[]> =>
   User.find()
     .sort({ createdAt: -1 })
-    .select('name email picture createdAt lastActiveAt hasCompletedOnboarding')
+    .select('name email picture role analyticsConsent createdAt lastActiveAt hasCompletedOnboarding')
     .lean<AdminUserRow[]>();
+
+export const findRoleById = async (userId: string): Promise<UserRole | null> => {
+  const user = await User.findById(userId).select('role').lean<{ role: UserRole }>();
+
+  return user?.role ?? null;
+};
+
+export const updateRole = async (userId: string, role: UserRole) =>
+  User.updateOne({ _id: userId }, { $set: { role } });
 
 export const updatePreferences = async (userId: string, displayCurrency: string) =>
   User.findByIdAndUpdate(userId, { displayCurrency }, { new: true });

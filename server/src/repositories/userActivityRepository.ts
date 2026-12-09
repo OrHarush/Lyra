@@ -77,16 +77,30 @@ export const createLoginEvent = async (userId: string, userName: string) => {
   return event.save();
 };
 
-export const createEvent = async (userId: string, userName: string, type: UserActivityType) =>
+export const createEvent = async (
+  userId: string,
+  userName: string,
+  type: UserActivityType,
+  targetUserId?: string,
+) =>
   new UserActivityEvent({
     userId: new Types.ObjectId(userId),
+    targetUserId: targetUserId ? new Types.ObjectId(targetUserId) : null,
     userName,
     type,
     occurredAt: new Date(),
   }).save();
 
-export const anonymizeByUser = (userId: string, session?: ClientSession) =>
-  UserActivityEvent.updateMany(
-    { userId: new Types.ObjectId(userId) },
+export const anonymizeByUser = async (userId: string, session?: ClientSession) => {
+  const id = new Types.ObjectId(userId);
+
+  await UserActivityEvent.updateMany(
+    { targetUserId: id },
+    { $set: { targetUserId: null } },
+  ).session(session ?? null);
+
+  return UserActivityEvent.updateMany(
+    { userId: id },
     { $set: { userId: null, userName: '' } },
   ).session(session ?? null);
+};

@@ -4,11 +4,15 @@ export type UserActivityType =
   | 'LOGIN'
   | 'DB_BACKUP_EXPORTED'
   | 'SHORTCUT_TOKEN_ISSUED'
-  | 'SHORTCUT_TOKEN_REVOKED';
+  | 'SHORTCUT_TOKEN_REVOKED'
+  | 'ADMIN_ROLE_GRANTED'
+  | 'ADMIN_ROLE_REVOKED';
 
+// Audit collection: security-relevant "who did what" (logins, exports, token and role changes).
 export interface IUserActivityEvent {
   _id: string;
   userId: Types.ObjectId | null;
+  targetUserId?: Types.ObjectId | null; // set only when the actor changed another user
   userName: string; // denormalized, for readability only; cleared on user deletion
   type: UserActivityType;
   occurredAt: Date;
@@ -22,6 +26,11 @@ const UserActivityEventSchema = new Schema<IUserActivityEvent>(
       default: null,
       index: true,
     },
+    targetUserId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     userName: {
       type: String,
       default: '',
@@ -29,7 +38,14 @@ const UserActivityEventSchema = new Schema<IUserActivityEvent>(
     },
     type: {
       type: String,
-      enum: ['LOGIN', 'DB_BACKUP_EXPORTED', 'SHORTCUT_TOKEN_ISSUED', 'SHORTCUT_TOKEN_REVOKED'],
+      enum: [
+        'LOGIN',
+        'DB_BACKUP_EXPORTED',
+        'SHORTCUT_TOKEN_ISSUED',
+        'SHORTCUT_TOKEN_REVOKED',
+        'ADMIN_ROLE_GRANTED',
+        'ADMIN_ROLE_REVOKED',
+      ],
       required: true,
     },
     occurredAt: {

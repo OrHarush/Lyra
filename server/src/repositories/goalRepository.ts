@@ -64,3 +64,6 @@ export const deleteMany = (filter: object, session?: ClientSession) =>
   Goal.deleteMany(filter).session(session ?? null);
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const countByUser = async (userId: string): Promise<number> =>
+  Goal.countDocuments({ userId: new Types.ObjectId(userId) });

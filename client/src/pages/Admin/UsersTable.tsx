@@ -12,8 +12,6 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,34 +20,8 @@ import Row from '@/components/shared/layout/containers/Row';
 import { AdminUserDto } from '@/types/Admin';
 
 import { useAdminUsers } from './useAdminUsers';
-
-dayjs.extend(relativeTime);
-
-const getInitials = (name: string): string => {
-  const parts = name.trim().split(/\s+/);
-
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  }
-
-  return (name[0] ?? '').toUpperCase();
-};
-
-const formatDate = (iso: string | undefined): string => {
-  if (!iso) {
-    return '—';
-  }
-
-  return dayjs(iso).format('DD MMM YYYY');
-};
-
-const formatRelative = (iso: string | undefined): string => {
-  if (!iso) {
-    return '—';
-  }
-
-  return dayjs(iso).fromNow();
-};
+import { formatDate, formatRelative, getInitials } from './userDisplay';
+import UserPreviewDialog from './UserPreviewDialog';
 
 const matchesSearch = (user: AdminUserDto, term: string): boolean => {
   const lower = term.toLowerCase();
@@ -80,6 +52,8 @@ const UsersTable = () => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) {
@@ -91,6 +65,13 @@ const UsersTable = () => {
     setSortKey(key);
     setSortDirection('desc');
   };
+
+  const openUserPreview = (userId: string) => {
+    setSelectedUserId(userId);
+    setIsPreviewOpen(true);
+  };
+
+  const closeUserPreview = () => setIsPreviewOpen(false);
 
   const filtered = useMemo(() => {
     if (!data) {
@@ -174,7 +155,12 @@ const UsersTable = () => {
           </TableHead>
           <TableBody>
             {filtered.map(user => (
-              <TableRow key={user.id} hover>
+              <TableRow
+                key={user.id}
+                hover
+                onClick={() => openUserPreview(user.id)}
+                sx={{ cursor: 'pointer' }}
+              >
                 <TableCell>
                   <Row alignItems="center" spacing={1.5}>
                     <Avatar
@@ -221,6 +207,12 @@ const UsersTable = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <UserPreviewDialog
+        isOpen={isPreviewOpen}
+        closeDialog={closeUserPreview}
+        user={data.find(u => u.id === selectedUserId) ?? null}
+      />
     </Column>
   );
 };

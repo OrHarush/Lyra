@@ -66,3 +66,22 @@ export const updateRole = async (
     { $set: { role } },
     { session }
   );
+
+export const countSharedByUser = async (userId: string): Promise<number> => {
+  const rows = await WorkspaceMember.aggregate<{ count: number }>([
+    { $match: { userId: new Types.ObjectId(userId) } },
+    {
+      $lookup: {
+        from: 'workspaces',
+        localField: 'workspaceId',
+        foreignField: '_id',
+        as: 'workspace',
+        pipeline: [{ $match: { type: 'shared' } }, { $project: { _id: 1 } }],
+      },
+    },
+    { $match: { 'workspace.0': { $exists: true } } },
+    { $count: 'count' },
+  ]);
+
+  return rows[0]?.count ?? 0;
+};
