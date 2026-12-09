@@ -6,15 +6,11 @@ import { PRIMARY_ACTION_TOUR_ID } from '@/components/features/tour/tourTargets';
 import { getCreateButtonStyle } from '@/components/shared/layout/BottomNav/styles';
 
 interface BottomNavCreateButtonProps {
-  onClick: (() => void) | null;
+  onClick: () => void;
 }
 
 const BottomNavCreateButton = ({ onClick }: BottomNavCreateButtonProps) => {
   const { t } = useTranslation('common');
-
-  if (!onClick) {
-    return null;
-  }
 
   return (
     <Fab

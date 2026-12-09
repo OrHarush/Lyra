@@ -18,13 +18,19 @@ const MobileTransactionsTotal = ({ labelKey, value, color }: MobileTransactionsT
   const ArrowIcon = color === 'success' ? ArrowUpwardIcon : ArrowDownwardIcon;
 
   return (
-    <Column flex={1} minWidth={0} sx={{ px: 2 }}>
-      <Typography variant="caption" color="text.secondary" noWrap>
+    <Column flex={1} minWidth={0} sx={{ px: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" noWrap lineHeight={1.2}>
         {t(labelKey)}
       </Typography>
       <Row alignItems="center" spacing={0.5}>
-        <CurrencyText value={value} color={`${color}.main`} variant="h6" fontWeight={700} />
-        <ArrowIcon fontSize="small" color={color} />
+        <CurrencyText
+          value={value}
+          color={`${color}.main`}
+          variant="subtitle1"
+          fontWeight={700}
+          lineHeight={1.3}
+        />
+        <ArrowIcon color={color} sx={{ fontSize: 18 }} />
       </Row>
     </Column>
   );

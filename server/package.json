@@ -28,7 +28,8 @@
     "mint:shortcut-token": "ts-node scripts/mintShortcutToken.ts",
     "stats:adoption": "ts-node scripts/adoption-stats.ts",
     "verify:catalog": "ts-node scripts/verify-catalog.ts",
-    "seed:bill-alerts": "ts-node scripts/seed-bill-alerts.ts"
+    "seed:bill-alerts": "ts-node scripts/seed-bill-alerts.ts",
+    "sweep:attachments": "ts-node scripts/sweep-orphan-attachments.ts"
   },
   "keywords": [],
   "author": "",

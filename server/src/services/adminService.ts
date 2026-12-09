@@ -90,6 +90,7 @@ export interface AdminUserDto {
   email: string;
   picture?: string;
   role: UserRole;
+  isPremium: boolean;
   analyticsConsent: IUser['analyticsConsent'];
   createdAt: Date;
   totalTransactions: number;
@@ -115,6 +116,7 @@ export const getAllUsers = async (): Promise<AdminUserDto[]> => {
     email: u.email,
     picture: u.picture,
     role: u.role,
+    isPremium: u.isPremium === true,
     analyticsConsent: u.analyticsConsent,
     createdAt: u.createdAt,
     totalTransactions: countByUserId.get(u._id.toString()) ?? 0,
@@ -193,6 +195,40 @@ export const changeUserRole = async (
   await userRepository.updateRole(targetId, role);
 
   return { id: targetId, role };
+};
+
+export interface ChangeUserPremiumResult {
+  id: string;
+  isPremium: boolean;
+}
+
+export const changeUserPremium = async (
+  actorId: string,
+  targetId: string,
+  isPremium: boolean,
+): Promise<ChangeUserPremiumResult> => {
+  if (!isValidObjectId(targetId)) {
+    throw ApiError.badRequest('Invalid user id');
+  }
+
+  const [actor, target] = await Promise.all([
+    userRepository.findById(actorId),
+    userRepository.findById(targetId),
+  ]);
+
+  if (!target) {
+    throw ApiError.notFound('User not found');
+  }
+
+  if ((target.isPremium === true) === isPremium) {
+    return { id: targetId, isPremium };
+  }
+
+  const eventType = isPremium ? 'PREMIUM_GRANTED' : 'PREMIUM_REVOKED';
+  await userActivityRepository.createEvent(actorId, actor?.name ?? '', eventType, targetId);
+  await userRepository.updatePremium(targetId, isPremium);
+
+  return { id: targetId, isPremium };
 };
 
 export const getRecentActivity = async (

@@ -1,0 +1,168 @@
+import { ATTACHMENT_MAX_PER_TRANSACTION, AttachmentDto } from '@lyra/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { deleteAttachment, uploadAttachment } from '@/api/attachments';
+import { queryKeys } from '@/constants/queryKeys';
+import {
+  AttachmentItem,
+  AttachmentsController,
+  toUploadedItem,
+} from '@/pages/Transactions/components/Attachments/attachmentItems';
+import { useSnackbar } from '@/providers/SnackbarProvider';
+import { prepareAttachmentFile, validateAttachmentFile } from '@/utils/attachments';
+
+interface UseAttachmentItemsProps {
+  transactionId?: string;
+  initialAttachments?: AttachmentDto[];
+}
+
+const HTTP_FORBIDDEN = 403;
+const HTTP_BAD_REQUEST = 400;
+
+export const useAttachmentItems = ({
+  transactionId,
+  initialAttachments = [],
+}: UseAttachmentItemsProps): AttachmentsController => {
+  const { t } = useTranslation('transactions');
+  const { alertError } = useSnackbar();
+  const queryClient = useQueryClient();
+  const [items, setItems] = useState<AttachmentItem[]>(() =>
+    initialAttachments.map(toUploadedItem)
+  );
+  const keyCounter = useRef(0);
+
+  const patchItem = (key: string, patch: Partial<AttachmentItem>) =>
+    setItems(prev => prev.map(item => (item.key === key ? { ...item, ...patch } : item)));
+
+  const refreshTransactions = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.allTransactions() });
+
+  const alertUploadError = (err: unknown) => {
+    const status = isAxiosError(err) ? err.response?.status : undefined;
+
+    if (status === HTTP_FORBIDDEN) {
+      alertError(t('attachments.errors.premiumRequired'));
+    } else if (status === HTTP_BAD_REQUEST) {
+      alertError(t('attachments.errors.notAllowed'));
+    } else {
+      alertError(t('attachments.errors.uploadFailed'));
+    }
+  };
+
+  const uploadItem = async (key: string, file: File, targetTransactionId: string) => {
+    patchItem(key, { status: 'uploading' });
+
+    try {
+      const saved = await uploadAttachment(targetTransactionId, file);
+      patchItem(key, { status: 'uploaded', fileId: saved.fileId, file: undefined });
+      await refreshTransactions();
+
+      return true;
+    } catch (err) {
+      patchItem(key, { status: 'failed' });
+      alertUploadError(err);
+
+      return false;
+    }
+  };
+
+  const buildItem = (file: File): AttachmentItem => {
+    keyCounter.current += 1;
+
+    return {
+      key: `local-${keyCounter.current}`,
+      name: file.name,
+      mime: file.type,
+      size: file.size,
+      status: transactionId ? 'uploading' : 'pending',
+      file,
+    };
+  };
+
+  const prepareFile = async (file: File) => {
+    const validationError = validateAttachmentFile(file);
+
+    if (validationError) {
+      alertError(t(`attachments.errors.${validationError}`));
+
+      return null;
+    }
+
+    try {
+      return await prepareAttachmentFile(file);
+    } catch {
+      alertError(t('attachments.errors.unreadable'));
+
+      return null;
+    }
+  };
+
+  const addFiles = async (files: File[]) => {
+    const room = ATTACHMENT_MAX_PER_TRANSACTION - items.length;
+
+    if (files.length > room) {
+      alertError(t('attachments.errors.tooMany', { max: ATTACHMENT_MAX_PER_TRANSACTION }));
+    }
+
+    for (const original of files.slice(0, Math.max(room, 0))) {
+      const prepared = await prepareFile(original);
+
+      if (!prepared) {
+        continue;
+      }
+
+      const item = buildItem(prepared);
+      setItems(prev => [...prev, item]);
+
+      if (transactionId) {
+        void uploadItem(item.key, prepared, transactionId);
+      }
+    }
+  };
+
+  const retryItem = async (key: string) => {
+    const item = items.find(candidate => candidate.key === key);
+
+    if (item?.file && transactionId) {
+      await uploadItem(key, item.file, transactionId);
+    }
+  };
+
+  const removeItem = async (key: string) => {
+    const item = items.find(candidate => candidate.key === key);
+
+    if (item?.fileId && transactionId) {
+      try {
+        await deleteAttachment(transactionId, item.fileId);
+        await refreshTransactions();
+      } catch {
+        alertError(t('attachments.errors.removeFailed'));
+
+        return;
+      }
+    }
+
+    setItems(prev => prev.filter(candidate => candidate.key !== key));
+  };
+
+  const uploadPending = async (newTransactionId: string) => {
+    const pending = items.filter(item => item.status === 'pending' && item.file);
+    const results = await Promise.all(
+      pending.map(item => uploadItem(item.key, item.file as File, newTransactionId))
+    );
+
+    return results.filter(succeeded => !succeeded).length;
+  };
+
+  return {
+    items,
+    canAddMore: items.length < ATTACHMENT_MAX_PER_TRANSACTION,
+    addFiles,
+    removeItem,
+    retryItem,
+    uploadPending,
+  };
+};

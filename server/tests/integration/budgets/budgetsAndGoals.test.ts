@@ -144,10 +144,16 @@ describe('budgets', () => {
     expect((await asUser(world.id).get(`/api/budgets/${id}`)).status).toBe(404);
   });
 
-  it('rejects a query without a month with 400', async () => {
+  it('accepts a query with only a year, which covers the whole year', async () => {
     const world = await createWorld();
 
-    expect((await asUser(world.id).get('/api/budgets?year=2026')).status).toBe(400);
+    expect((await asUser(world.id).get('/api/budgets?year=2026')).status).toBe(200);
+  });
+
+  it('rejects a query without a year with 400', async () => {
+    const world = await createWorld();
+
+    expect((await asUser(world.id).get('/api/budgets?month=3')).status).toBe(400);
   });
 });
 

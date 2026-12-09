@@ -11,7 +11,9 @@ import { useCategories } from '@/hooks/entities/useCategories';
 import EditTransactionDialog from '@/pages/Transactions/components/EditTransactionDialog';
 import { useTransactionPageData } from '@/pages/Transactions/TransactionPageDataProvider';
 import DeleteRecurringTransactionDialog from '@/pages/Transactions/TransactionsDialogs/DeleteRecurringTransactionDialog';
+import DeleteTransactionWithFilesDialog from '@/pages/Transactions/TransactionsDialogs/DeleteTransactionWithFilesDialog';
 import RequireSetupDialog from '@/pages/Transactions/TransactionsDialogs/RequireSetupDialog';
+import { ExpandedTransactionDto } from '@/types/Transaction';
 
 interface TransactionDialogsProps {
   isCreateDialogOpen: boolean;
@@ -30,7 +32,10 @@ const TransactionDialogs = ({ isCreateDialogOpen, closeCreateDialog }: Transacti
   const isEditOpen = hasSelectedTransaction && transactionAction === 'edit';
   const isDeleteOpen = hasSelectedTransaction && transactionAction === 'delete';
   const isRecurringTransaction = !!selectedTransaction?.templateId;
+  const attachmentCount = selectedTransaction?.attachments?.length ?? 0;
+  const hasAttachments = attachmentCount > 0;
   const isSingleDeleteOpen = isDeleteOpen && !isRecurringTransaction;
+  const isFilesDeleteConfirmOpen = isSingleDeleteOpen && hasAttachments;
   const isRecurringDeleteOpen = isDeleteOpen && isRecurringTransaction;
   const needsSetup = !accounts?.length || !categories?.length;
 
@@ -41,20 +46,28 @@ const TransactionDialogs = ({ isCreateDialogOpen, closeCreateDialog }: Transacti
 
   const singleDeleteTriggered = useRef(false);
 
+  const startSingleDelete = (transaction: ExpandedTransactionDto) => {
+    const id = transaction.originalId ?? transaction._id;
+
+    triggerDelete(transaction, async () => {
+      await api.delete(`${API_ROUTES.TRANSACTIONS}/${id}`);
+    });
+  };
+
   useEffect(() => {
-    if (!isSingleDeleteOpen || !selectedTransaction || singleDeleteTriggered.current) {
+    if (
+      !isSingleDeleteOpen ||
+      hasAttachments ||
+      !selectedTransaction ||
+      singleDeleteTriggered.current
+    ) {
       return;
     }
 
     singleDeleteTriggered.current = true;
-    const id = selectedTransaction.originalId ?? selectedTransaction._id;
-
-    triggerDelete(selectedTransaction, async () => {
-      await api.delete(`${API_ROUTES.TRANSACTIONS}/${id}`);
-    });
-
+    startSingleDelete(selectedTransaction);
     resetSelectedTransaction();
-  }, [isSingleDeleteOpen, selectedTransaction]);
+  }, [isSingleDeleteOpen, hasAttachments, selectedTransaction]);
 
   useEffect(() => {
     if (!isSingleDeleteOpen) {
@@ -83,10 +96,22 @@ const TransactionDialogs = ({ isCreateDialogOpen, closeCreateDialog }: Transacti
           transaction={selectedTransaction}
         />
       )}
+      {isFilesDeleteConfirmOpen && selectedTransaction && (
+        <DeleteTransactionWithFilesDialog
+          isOpen
+          closeDialog={resetSelectedTransaction}
+          fileCount={attachmentCount}
+          confirmDelete={() => {
+            startSingleDelete(selectedTransaction);
+            resetSelectedTransaction();
+          }}
+        />
+      )}
       {isRecurringDeleteOpen && selectedTransaction && (
         <DeleteRecurringTransactionDialog
           isOpen={!!selectedTransaction}
           closeDialog={resetSelectedTransaction}
+          hasAttachments={hasAttachments}
           deleteSingleOccurrence={() => {
             const tx = selectedTransaction;
             const id = tx.originalId ?? tx._id;

@@ -6,6 +6,7 @@ import LyraDialog, { BaseDialogProps } from '@/components/dialogs/LyraDialog';
 import Column from '@/components/shared/layout/containers/Column';
 
 interface RecurringDeleteChoiceDialogProps extends BaseDialogProps {
+  hasAttachments?: boolean;
   deleteSingleOccurrence: () => void;
   deleteThisAndFutureOccurrences: () => void;
 }
@@ -13,6 +14,7 @@ interface RecurringDeleteChoiceDialogProps extends BaseDialogProps {
 const DeleteRecurringTransactionDialog = ({
   isOpen,
   closeDialog,
+  hasAttachments = false,
   deleteSingleOccurrence,
   deleteThisAndFutureOccurrences,
 }: RecurringDeleteChoiceDialogProps) => {
@@ -30,6 +32,7 @@ const DeleteRecurringTransactionDialog = ({
         <Column spacing={1.5}>
           <Typography variant="body2" color="text.secondary">
             {t('deleteRecurring.warning')}
+            {hasAttachments && ` ${t('deleteRecurring.filesNote')}`}
           </Typography>
           <Button
             variant="outlined"

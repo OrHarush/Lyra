@@ -157,6 +157,10 @@
       "recurring": "Recurring",
       "goal": "Goal"
     },
-    "setupComplete": "Finished setting up"
+    "setupComplete": "Finished setting up",
+    "premium": "Premium",
+    "grantPremium": "Grant premium",
+    "removePremium": "Remove premium",
+    "premiumError": "Couldn't change premium. Try again."
   }
 }

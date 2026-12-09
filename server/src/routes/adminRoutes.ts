@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import { backupLimiter } from '../config/rateLimiters';
 import {
+  changeUserPremium,
   changeUserRole,
   deleteDebugSnapshot,
   getAllUsers,
@@ -20,7 +21,7 @@ import {
 import { downloadFullBackupController } from '../controllers/backupController';
 import { requireAdmin } from '../middlewares/requireAdmin';
 import { validateBody } from '../middlewares/validate';
-import { ChangeUserRoleSchema } from '../schemas/adminSchemas';
+import { ChangeUserPremiumSchema, ChangeUserRoleSchema } from '../schemas/adminSchemas';
 
 const router = Router();
 
@@ -33,6 +34,7 @@ router.get('/snapshot', requireAdmin, getSnapshot);
 router.get('/users', requireAdmin, getAllUsers);
 router.get('/users/:id/summary', requireAdmin, getUserSummary);
 router.patch('/users/:id/role', requireAdmin, validateBody(ChangeUserRoleSchema), changeUserRole);
+router.patch('/users/:id/premium', requireAdmin, validateBody(ChangeUserPremiumSchema), changeUserPremium);
 
 router.post('/debug/run-for-me', requireAdmin, runDebugForMe);
 router.post('/debug/restore-for-me', requireAdmin, restoreDebugForMe);

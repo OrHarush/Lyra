@@ -38,6 +38,7 @@ import * as workspaceMemberRepository from '../repositories/workspaceMemberRepos
 import * as workspaceRepository from '../repositories/workspaceRepository';
 import { isExcludedEmail } from '../utils/excludedEmails';
 import * as analyticsService from './analyticsService';
+import * as attachmentService from './attachmentService';
 import * as emailService from './emailService';
 import { deleteWorkspaceCompletely, leaveSharedWorkspaceTx } from './workspaceLifecycleService';
 import { getActiveWorkspaceIdOrThrow } from './workspaceService';
@@ -189,6 +190,18 @@ const notifyDeletionAlert = (user: IUser, snapshot: Partial<IDeletionFeedback> |
     .catch(err => console.error('Failed to send deletion alert:', err));
 };
 
+// Blob storage can't join the Mongo transaction, so files go only after the commit.
+// A shared household that still has other members keeps its files.
+const deleteFilesOfRemovedWorkspaces = async (workspaceIds: string[]) => {
+  for (const workspaceId of workspaceIds) {
+    const stillExists = await workspaceRepository.findById(workspaceId);
+
+    if (!stillExists) {
+      await attachmentService.deleteFilesForWorkspace(workspaceId);
+    }
+  }
+};
+
 export const deleteUserCompletely = async (userId: string, feedback?: DeletionFeedbackInput) => {
   const user = await findById(userId);
 
@@ -205,6 +218,7 @@ export const deleteUserCompletely = async (userId: string, feedback?: DeletionFe
 
   try {
     const memberships = await workspaceMemberRepository.findByUser(userId);
+    const workspaceIds = memberships.map(membership => membership.workspaceId.toString());
 
     for (const membership of memberships) {
       const workspace = await workspaceRepository.findById(membership.workspaceId);
@@ -238,6 +252,8 @@ export const deleteUserCompletely = async (userId: string, feedback?: DeletionFe
 
     await session.commitTransaction();
     await session.endSession();
+
+    await deleteFilesOfRemovedWorkspaces(workspaceIds);
 
     if (analyticsSnapshot) {
       void analyticsService

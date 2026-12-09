@@ -73,6 +73,7 @@ export interface AdminUserRow {
   email: string;
   picture?: string;
   role: UserRole;
+  isPremium?: boolean;
   analyticsConsent: IUser['analyticsConsent'];
   createdAt: Date;
   lastActiveAt?: Date;
@@ -82,7 +83,7 @@ export interface AdminUserRow {
 export const findAllForAdmin = async (): Promise<AdminUserRow[]> =>
   User.find()
     .sort({ createdAt: -1 })
-    .select('name email picture role analyticsConsent createdAt lastActiveAt hasCompletedOnboarding')
+    .select('name email picture role isPremium analyticsConsent createdAt lastActiveAt hasCompletedOnboarding')
     .lean<AdminUserRow[]>();
 
 export const findRoleById = async (userId: string): Promise<UserRole | null> => {
@@ -90,6 +91,15 @@ export const findRoleById = async (userId: string): Promise<UserRole | null> => 
 
   return user?.role ?? null;
 };
+
+export const findIsPremiumById = async (userId: string): Promise<boolean> => {
+  const user = await User.findById(userId).select('isPremium').lean<{ isPremium?: boolean }>();
+
+  return user?.isPremium === true;
+};
+
+export const updatePremium = async (userId: string, isPremium: boolean) =>
+  User.updateOne({ _id: userId }, { $set: { isPremium } });
 
 export const updateRole = async (userId: string, role: UserRole) =>
   User.updateOne({ _id: userId }, { $set: { role } });

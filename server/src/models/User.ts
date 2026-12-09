@@ -12,6 +12,7 @@ export interface IUser {
   name: string;
   picture?: string;
   role: UserRole;
+  isPremium: boolean;
   providers: Provider[];
   acceptedTermsAt: Date | null;
   acceptedPrivacyAt: Date | null;
@@ -53,6 +54,7 @@ const UserSchema = new Schema<IUser>(
       default: USER_ROLES.USER,
       required: true,
     },
+    isPremium: { type: Boolean, default: false },
     providers: { type: [ProviderSchema], default: [] },
     acceptedTermsAt: { type: Date, default: null },
     acceptedPrivacyAt: { type: Date, default: null },

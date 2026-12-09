@@ -9,24 +9,34 @@ export const getDayCardStyle = (): SxProps<Theme> => ({
   overflow: 'hidden',
 });
 
-export const getCardStyle = (needsReview: boolean): SxProps<Theme> => theme => ({
-  minHeight: CARD_HEIGHT,
-  px: 1.5,
-  py: 1,
-  display: 'flex',
-  alignItems: 'center',
-  gap: 1.5,
-  cursor: 'pointer',
-  boxShadow: 'none',
-  borderRadius: 0,
-  border: 0,
-  borderBottom: `1px solid ${theme.palette.divider}`,
-  borderLeft: needsReview ? `3px solid ${theme.palette.primary.main}` : 0,
-  backgroundColor: needsReview
-    ? alpha(theme.palette.primary.main, 0.1)
-    : theme.palette.background.paper,
-  '.swipeable-wrapper:last-of-type &': { borderBottom: 0 },
-});
+const TODAY_BACKGROUND = 'rgba(56, 189, 248, 0.08)';
+
+const getCardBackground = (theme: Theme, needsReview: boolean, isToday: boolean) => {
+  if (needsReview) {
+    return alpha(theme.palette.primary.main, 0.1);
+  }
+
+  return isToday ? TODAY_BACKGROUND : theme.palette.background.paper;
+};
+
+export const getCardStyle =
+  (needsReview: boolean, isToday: boolean): SxProps<Theme> =>
+  theme => ({
+    minHeight: CARD_HEIGHT,
+    px: 1.5,
+    py: 1,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 1.5,
+    cursor: 'pointer',
+    boxShadow: 'none',
+    borderRadius: 0,
+    border: 0,
+    borderBottom: `1px solid ${theme.palette.divider}`,
+    borderLeft: needsReview ? `3px solid ${theme.palette.primary.main}` : 0,
+    backgroundColor: getCardBackground(theme, needsReview, isToday),
+    '.swipeable-wrapper:last-of-type &': { borderBottom: 0 },
+  });
 
 export const getSecondaryLineStyle = (): SxProps<Theme> => ({
   flexWrap: 'nowrap',

@@ -6,6 +6,7 @@ import * as debugSnapshotRepository from '../repositories/debugSnapshotRepositor
 import * as recurringTemplateRepository from '../repositories/recurringTemplateRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import { findByEmail } from '../repositories/userRepository';
+import * as attachmentService from '../services/attachmentService';
 
 const DEBUG_EMAIL = 'orharush24@gmail.com';
 
@@ -55,10 +56,13 @@ export const restoreDebugSnapshot = async ({
 
   if (snapshot.createdTxIds.length > 0) {
     try {
-      const result = await transactionRepository.deleteMany({
+      const filter = {
         userId: new Types.ObjectId(userId),
         _id: { $in: snapshot.createdTxIds },
-      });
+      };
+      const fileIds = await attachmentService.collectFileIdsForTransactions(filter);
+      const result = await transactionRepository.deleteMany(filter);
+      await attachmentService.deleteFiles(fileIds);
       txCount = result?.deletedCount ?? 0;
     } catch (err) {
       failed++;

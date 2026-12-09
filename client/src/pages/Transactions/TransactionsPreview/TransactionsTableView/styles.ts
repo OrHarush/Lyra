@@ -27,18 +27,35 @@ export const getTableStyle = (isFillingHeight: boolean): SxProps<Theme> => ({
   },
 });
 
+const TODAY_BACKGROUND = 'rgba(56, 189, 248, 0.08)';
+const TODAY_HOVER_BACKGROUND = 'rgba(56, 189, 248, 0.15)';
+
+const getRestingBackground = (theme: Theme, needsReview: boolean, isToday: boolean) => {
+  if (needsReview) {
+    return alpha(theme.palette.primary.main, 0.1);
+  }
+
+  return isToday ? TODAY_BACKGROUND : 'transparent';
+};
+
+const getHoverBackground = (theme: Theme, needsReview: boolean, isToday: boolean) => {
+  if (needsReview) {
+    return alpha(theme.palette.primary.main, 0.16);
+  }
+
+  return isToday ? TODAY_HOVER_BACKGROUND : theme.palette.action.hover;
+};
+
 export const getRowStyle =
-  (needsReview: boolean): SxProps<Theme> =>
+  (needsReview: boolean, isToday: boolean): SxProps<Theme> =>
   theme => ({
     cursor: 'pointer',
-    backgroundColor: needsReview ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
+    backgroundColor: getRestingBackground(theme, needsReview, isToday),
     '& > td:first-of-type': {
       borderLeft: needsReview ? `3px solid ${theme.palette.primary.main}` : 0,
     },
     '&:hover': {
-      backgroundColor: needsReview
-        ? alpha(theme.palette.primary.main, 0.16)
-        : theme.palette.action.hover,
+      backgroundColor: getHoverBackground(theme, needsReview, isToday),
     },
   });
 

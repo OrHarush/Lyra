@@ -6,6 +6,7 @@ import Column from '@/components/shared/layout/containers/Column';
 import Row from '@/components/shared/layout/containers/Row';
 import CurrencyText from '@/components/shared/ui/CurrencyText';
 import RecurrenceBadge from '@/pages/Transactions/components/RecurrenceBadge';
+import TransactionAttachmentIcon from '@/pages/Transactions/TransactionsPreview/TransactionAttachmentIcon';
 import TransactionCategoryIcon from '@/pages/Transactions/TransactionsPreview/TransactionCategoryIcon';
 import { getRowStyle } from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/styles';
 import TransactionNoteText from '@/pages/Transactions/TransactionsPreview/TransactionsTableView/TransactionsTableBody/TransactionNoteText';
@@ -14,6 +15,8 @@ import TransferRoute from '@/pages/Transactions/TransactionsPreview/TransferRout
 import { TransactionListColumns } from '@/pages/Transactions/useTransactionListColumns';
 import { useTransactionRow } from '@/pages/Transactions/useTransactionRow';
 import { ExpandedTransactionDto } from '@/types/Transaction';
+import { isToday } from '@/utils/date';
+import { getTransactionDisplayDate } from '@/utils/entities/transaction';
 
 interface TransactionTableRowProps {
   transaction: ExpandedTransactionDto;
@@ -24,11 +27,12 @@ const TransactionTableRow = ({ transaction, columns }: TransactionTableRowProps)
   const theme = useTheme();
   const row = useTransactionRow(transaction);
   const { hasMultipleAccounts, hasMultiplePaymentMethods } = columns;
+  const isTodayTransaction = isToday(getTransactionDisplayDate(transaction));
   const showRouteUnderName = row.isTransfer && !hasMultipleAccounts;
   const showPaymentMethod = hasMultiplePaymentMethods && !!row.paymentMethodName;
 
   return (
-    <TableRow onClick={row.editTransaction} sx={getRowStyle(row.needsReview)}>
+    <TableRow onClick={row.editTransaction} sx={getRowStyle(row.needsReview, isTodayTransaction)}>
       <TableCell>
         <Row alignItems="center" spacing={1.5} minWidth={0}>
           <TransactionCategoryIcon Icon={row.Icon} color={row.iconColor} />
@@ -39,6 +43,12 @@ const TransactionTableRow = ({ transaction, columns }: TransactionTableRowProps)
               </Typography>
               <RecurrenceBadge transaction={transaction} />
               {transaction.isAwaitingApproval && <AwaitingApprovalChip transaction={transaction} />}
+              {!!transaction.attachments?.length && (
+                <TransactionAttachmentIcon
+                  transactionId={transaction.originalId ?? transaction._id}
+                  attachments={transaction.attachments}
+                />
+              )}
             </Row>
             {showRouteUnderName && (
               <TransferRoute from={row.fromAccountName} to={row.toAccountName} />

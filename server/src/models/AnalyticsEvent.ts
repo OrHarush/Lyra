@@ -4,6 +4,7 @@ export const ANALYTICS_EVENT_TYPES = [
   'transaction_created',
   'transaction_updated',
   'transaction_deleted',
+  'attachment_uploaded',
   'recurring_created',
   'category_created',
   'csv_imported',

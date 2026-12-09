@@ -43,6 +43,12 @@ export const queryKeys = {
     accountId,
     limit,
   ],
+  // Not nested under 'transactions': a list refetch must not re-download file bytes.
+  transactionAttachment: (transactionId: string, fileId: string) => [
+    'attachmentBlob',
+    transactionId,
+    fileId,
+  ],
   // Nested under 'transactions' so every existing allTransactions() invalidation refreshes trends.
   allCategoryTrends: () => ['transactions', 'categoryTrends'],
   categoryTrends: (endMonth: string, months: number, accountId?: string) => [

@@ -1,4 +1,4 @@
-import type { RecurringFrequency, TransactionType } from '@lyra/shared';
+import type { AttachmentDto, RecurringFrequency, TransactionType } from '@lyra/shared';
 
 import { AccountDto } from '@/types/Account';
 import { CategoryDto } from '@/types/Category';
@@ -33,6 +33,7 @@ export interface TransactionDto {
   isVirtual?: boolean;
   isAwaitingApproval?: boolean;
   belongToPreviousMonth?: boolean;
+  attachments?: AttachmentDto[];
   category: CategoryDto;
   paymentMethod?: PaymentMethodDto;
   account?: AccountDto;

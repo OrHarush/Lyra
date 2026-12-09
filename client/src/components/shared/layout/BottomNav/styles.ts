@@ -1,4 +1,5 @@
 import { alpha, SxProps, Theme } from '@mui/material';
+import { CSSProperties } from 'react';
 
 export const BAR_HEIGHT = 60;
 
@@ -19,12 +20,18 @@ export const getBottomNavRowStyle = (): SxProps<Theme> => ({
   overflow: 'visible',
 });
 
-export const getCenterSlotStyle = (): SxProps<Theme> => ({
-  flex: 1,
+// Grows from nothing to a full column, so the four items share the bar evenly while the
+// create button is absent and make room for it when it appears.
+export const CENTER_SLOT_STYLE: CSSProperties = {
+  display: 'flex',
+  flexShrink: 1,
+  flexBasis: 0,
   minWidth: 0,
   alignItems: 'center',
   justifyContent: 'center',
-});
+};
+
+export const CENTER_SLOT_TRANSITION = { type: 'spring', stiffness: 420, damping: 36 } as const;
 
 export const getItemButtonStyle = (): SxProps<Theme> => ({
   flex: 1,

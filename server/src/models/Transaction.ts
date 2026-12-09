@@ -1,9 +1,23 @@
-import { RECURRING_FREQUENCIES, RecurringFrequency } from '@lyra/shared';
+import {
+  ATTACHMENT_MAX_PER_TRANSACTION,
+  AttachmentMimeType,
+  RECURRING_FREQUENCIES,
+  RecurringFrequency,
+} from '@lyra/shared';
 import mongoose, { Schema, Types } from 'mongoose';
 
 export type TransactionSource = 'manual' | 'csv' | 'google_pay' | 'apple_pay';
 
 export const AUTOMATION_SOURCES: TransactionSource[] = ['google_pay', 'apple_pay'];
+
+export interface ITransactionAttachment {
+  fileId: Types.ObjectId;
+  name: string;
+  mime: AttachmentMimeType;
+  size: number;
+  uploadedAt: Date;
+  uploadedBy: Types.ObjectId;
+}
 
 export interface ITransaction {
   _id: string;
@@ -29,8 +43,21 @@ export interface ITransaction {
   sourceMerchant?: string | null;
   // A due bill recorded at its estimate. Absent on every other row, which reads as approved.
   isAwaitingApproval?: boolean;
+  attachments?: ITransactionAttachment[];
   createdAt?: Date;
 }
+
+const AttachmentSchema = new Schema<ITransactionAttachment>(
+  {
+    fileId: { type: Schema.Types.ObjectId, required: true },
+    name: { type: String, required: true, maxlength: 120 },
+    mime: { type: String, required: true },
+    size: { type: Number, required: true },
+    uploadedAt: { type: Date, required: true },
+    uploadedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { _id: false }
+);
 
 const TransactionSchema: Schema = new Schema(
   {
@@ -65,6 +92,11 @@ const TransactionSchema: Schema = new Schema(
     reviewedAt: { type: Date },
     sourceMerchant: { type: String, default: null },
     isAwaitingApproval: { type: Boolean },
+    attachments: {
+      type: [AttachmentSchema],
+      default: undefined,
+      validate: (v: unknown[]) => v.length <= ATTACHMENT_MAX_PER_TRANSACTION,
+    },
   },
   { timestamps: true }
 );
