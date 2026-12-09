@@ -114,5 +114,49 @@
     "searchPlaceholder": "Search by name or email",
     "count": "Showing {{count}} of {{total}}",
     "empty": "No users match your search"
+  },
+  "userPreview": {
+    "title": "User details",
+    "joined": "Joined {{date}}",
+    "lastActive": "Active {{time}}",
+    "role": {
+      "admin": "Admin",
+      "user": "User"
+    },
+    "noAnalytics": "This user hasn't allowed analytics, so usage details are hidden.",
+    "ownRole": "You can't change your own role.",
+    "close": "Close",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "confirm": {
+      "grantTitle": "Make {{name}} an admin?",
+      "grantBody": "They'll get full admin access, including user data and database backups.",
+      "grantButton": "Make admin",
+      "grantSuccess": "{{name}} is now an admin",
+      "revokeTitle": "Remove admin from {{name}}?",
+      "revokeBody": "They'll lose admin access right away.",
+      "revokeButton": "Remove admin",
+      "revokeSuccess": "{{name}} is no longer an admin",
+      "cancel": "Cancel",
+      "error": "Couldn't change the role. Try again."
+    },
+    "noData": "No data yet.",
+    "pills": {
+      "transactions": "transactions",
+      "recurring": "recurring",
+      "budgets": "budgets",
+      "goals": "goals",
+      "investments": "investments",
+      "households": "households"
+    },
+    "setupProgress": "Setup progress",
+    "steps": {
+      "signedUp": "Signed up",
+      "onboarded": "Onboarding",
+      "firstTransaction": "First transaction",
+      "recurring": "Recurring",
+      "goal": "Goal"
+    },
+    "setupComplete": "Finished setting up"
   }
 }

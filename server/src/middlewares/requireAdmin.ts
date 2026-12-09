@@ -1,10 +1,16 @@
+import { USER_ROLES } from '@lyra/shared';
 import { NextFunction, Request, Response } from 'express';
 
-export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-  const userRole = req.userRole;
+import { ApiError } from '../errors/ApiError';
+import * as userRepository from '../repositories/userRepository';
 
-  if (userRole !== 'admin') {
-    return res.status(403).json({ success: false, error: 'Forbidden: Admin access required' });
+// Reads the role from the DB instead of the JWT: tokens live 90 days, so a revoked admin
+// would otherwise keep admin access until their token expires.
+export const requireAdmin = async (req: Request, _res: Response, next: NextFunction) => {
+  const role = await userRepository.findRoleById(req.userId);
+
+  if (role !== USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Forbidden: Admin access required');
   }
 
   next();

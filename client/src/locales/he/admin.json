@@ -114,5 +114,49 @@
     "searchPlaceholder": "חיפוש לפי שם או אימייל",
     "count": "מציג {{count}} מתוך {{total}}",
     "empty": "אין משתמשים שמתאימים לחיפוש"
+  },
+  "userPreview": {
+    "title": "פרטי משתמש",
+    "joined": "הצטרף {{date}}",
+    "lastActive": "פעיל {{time}}",
+    "role": {
+      "admin": "אדמין",
+      "user": "משתמש"
+    },
+    "noAnalytics": "המשתמש לא אישר אנליטיקס, ולכן פרטי השימוש מוסתרים.",
+    "ownRole": "אי אפשר לשנות את התפקיד של עצמך.",
+    "close": "סגירה",
+    "makeAdmin": "הפוך לאדמין",
+    "removeAdmin": "הסר הרשאת אדמין",
+    "confirm": {
+      "grantTitle": "להפוך את {{name}} לאדמין?",
+      "grantBody": "תינתן לו גישת אדמין מלאה, כולל נתוני משתמשים וגיבויי מסד הנתונים.",
+      "grantButton": "הפוך לאדמין",
+      "grantSuccess": "{{name}} הוא עכשיו אדמין",
+      "revokeTitle": "להסיר מ-{{name}} את הרשאת האדמין?",
+      "revokeBody": "הגישה שלו כאדמין תיעצר מיד.",
+      "revokeButton": "הסר הרשאה",
+      "revokeSuccess": "הרשאת האדמין של {{name}} הוסרה",
+      "cancel": "ביטול",
+      "error": "לא הצלחנו לשנות את התפקיד. נסו שוב."
+    },
+    "noData": "אין נתונים עדיין.",
+    "pills": {
+      "transactions": "תנועות",
+      "recurring": "קבועות",
+      "budgets": "תקציבים",
+      "goals": "יעדים",
+      "investments": "השקעות",
+      "households": "משקי בית"
+    },
+    "setupProgress": "התקדמות בהגדרה",
+    "steps": {
+      "signedUp": "הרשמה",
+      "onboarded": "הדרכה",
+      "firstTransaction": "תנועה ראשונה",
+      "recurring": "קבועה",
+      "goal": "יעד"
+    },
+    "setupComplete": "סיים את ההגדרה"
   }
 }

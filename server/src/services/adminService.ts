@@ -1,9 +1,19 @@
+import { USER_ROLES, UserRole } from '@lyra/shared';
+import { isValidObjectId } from 'mongoose';
+
+import { ApiError } from '../errors/ApiError';
 import { ANALYTICS_EVENT_TYPES, AnalyticsEventType } from '../models/AnalyticsEvent';
+import { IUser } from '../models/User';
 import * as analyticsEventRepository from '../repositories/analyticsEventRepository';
 import { RecentActivityRow } from '../repositories/analyticsEventRepository';
+import * as budgetRepository from '../repositories/budgetRepository';
+import * as goalRepository from '../repositories/goalRepository';
+import * as investmentPurchaseRepository from '../repositories/investmentPurchaseRepository';
+import * as recurringTemplateRepository from '../repositories/recurringTemplateRepository';
 import * as transactionRepository from '../repositories/transactionRepository';
 import * as userActivityRepository from '../repositories/userActivityRepository';
 import * as userRepository from '../repositories/userRepository';
+import * as workspaceMemberRepository from '../repositories/workspaceMemberRepository';
 import { isExcludedEmail } from '../utils/excludedEmails';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -79,11 +89,17 @@ export interface AdminUserDto {
   name: string;
   email: string;
   picture?: string;
+  role: UserRole;
+  analyticsConsent: IUser['analyticsConsent'];
   createdAt: Date;
   totalTransactions: number;
   lastActiveAt?: Date;
   hasCompletedOnboarding: boolean;
 }
+
+// lastActiveAt is usage tracking, so it is only revealed to users who accepted analytics.
+const getConsentedLastActiveAt = (user: userRepository.AdminUserRow) =>
+  user.analyticsConsent === 'accepted' ? user.lastActiveAt : undefined;
 
 export const getAllUsers = async (): Promise<AdminUserDto[]> => {
   const [users, countsByUser] = await Promise.all([
@@ -98,11 +114,85 @@ export const getAllUsers = async (): Promise<AdminUserDto[]> => {
     name: u.name,
     email: u.email,
     picture: u.picture,
+    role: u.role,
+    analyticsConsent: u.analyticsConsent,
     createdAt: u.createdAt,
     totalTransactions: countByUserId.get(u._id.toString()) ?? 0,
-    lastActiveAt: u.lastActiveAt,
+    lastActiveAt: getConsentedLastActiveAt(u),
     hasCompletedOnboarding: u.hasCompletedOnboarding,
   }));
+};
+
+export interface AdminUserSummaryDto {
+  transactions: number;
+  recurring: number;
+  budgets: number;
+  goals: number;
+  investments: number;
+  households: number;
+}
+
+export const getUserSummary = async (targetId: string): Promise<AdminUserSummaryDto> => {
+  if (!isValidObjectId(targetId)) {
+    throw ApiError.badRequest('Invalid user id');
+  }
+
+  const target = await userRepository.findById(targetId);
+
+  if (!target) {
+    throw ApiError.notFound('User not found');
+  }
+
+  const [transactions, recurring, budgets, goals, investments, households] = await Promise.all([
+    transactionRepository.countByUser(targetId),
+    recurringTemplateRepository.countByUser(targetId),
+    budgetRepository.countByUser(targetId),
+    goalRepository.countByUser(targetId),
+    investmentPurchaseRepository.countByUser(targetId),
+    workspaceMemberRepository.countSharedByUser(targetId),
+  ]);
+
+  return { transactions, recurring, budgets, goals, investments, households };
+};
+
+export interface ChangeUserRoleResult {
+  id: string;
+  role: UserRole;
+}
+
+export const changeUserRole = async (
+  actorId: string,
+  targetId: string,
+  role: UserRole,
+): Promise<ChangeUserRoleResult> => {
+  if (!isValidObjectId(targetId)) {
+    throw ApiError.badRequest('Invalid user id');
+  }
+
+  if (actorId === targetId) {
+    throw ApiError.forbidden('You cannot change your own role');
+  }
+
+  const [actor, target] = await Promise.all([
+    userRepository.findById(actorId),
+    userRepository.findById(targetId),
+  ]);
+
+  if (!target) {
+    throw ApiError.notFound('User not found');
+  }
+
+  if (target.role === role) {
+    return { id: targetId, role };
+  }
+
+  // Audit goes first: if the role write then fails we get a spurious event,
+  // which beats a privilege change nobody can trace.
+  const eventType = role === USER_ROLES.ADMIN ? 'ADMIN_ROLE_GRANTED' : 'ADMIN_ROLE_REVOKED';
+  await userActivityRepository.createEvent(actorId, actor?.name ?? '', eventType, targetId);
+  await userRepository.updateRole(targetId, role);
+
+  return { id: targetId, role };
 };
 
 export const getRecentActivity = async (

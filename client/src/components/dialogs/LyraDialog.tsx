@@ -59,6 +59,7 @@ const LyraDialog = ({
             sx: {
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
+              outline: 'none',
               pb: 3,
               px: 2,
               maxHeight: '92vh',
@@ -123,6 +124,7 @@ const LyraDialog = ({
         },
       }}
       sx={{
+        '& .MuiDialog-container, & .MuiDialog-paper': { outline: 'none' },
         '& .MuiDialog-paper': {
           borderRadius: '12px',
           paddingY: 1,

@@ -23,7 +23,7 @@ export const signTestToken = ({
 
 export const signUserToken = () => signTestToken({ role: 'user' });
 
-export const signAdminToken = () => signTestToken({ role: 'admin' });
+export const signAdminToken = () => signTestToken({ userId: 'admin-1', role: 'admin' });
 
 export const signExpiredToken = () => signTestToken({ expiresIn: -60 });
 

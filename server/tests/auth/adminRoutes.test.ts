@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import app from '../../src/app';
 import { bearer, signAdminToken, signUserToken } from '../helpers/tokens';
 
-const adminRoutes: Array<['get' | 'post' | 'delete', string]> = [
+const adminRoutes: Array<['get' | 'post' | 'delete' | 'patch', string]> = [
   ['get', '/api/admin/overview'],
   ['get', '/api/admin/activity'],
   ['get', '/api/admin/analytics'],
@@ -12,6 +12,8 @@ const adminRoutes: Array<['get' | 'post' | 'delete', string]> = [
   ['get', '/api/admin/retention'],
   ['get', '/api/admin/snapshot'],
   ['get', '/api/admin/users'],
+  ['get', '/api/admin/users/abc/summary'],
+  ['patch', '/api/admin/users/abc/role'],
   ['post', '/api/admin/debug/run-for-me'],
   ['post', '/api/admin/debug/restore-for-me'],
   ['get', '/api/admin/debug/snapshots'],
