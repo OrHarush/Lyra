@@ -47,3 +47,11 @@ export const getPhaseIconStyle = (theme: Theme, state: 'pending' | 'active' | 'd
         ? theme.palette.primary.main
         : alpha(theme.palette.text.primary, 0.35),
 });
+
+export const getHelpCardStyle = (theme: Theme) => ({
+  p: 1.5,
+  borderRadius: 2,
+  border: '1px solid',
+  borderColor: theme.palette.divider,
+  bgcolor: alpha(theme.palette.primary.main, 0.05),
+});

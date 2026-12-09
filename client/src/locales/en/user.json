@@ -24,6 +24,62 @@
       },
       "commentPlaceholder": "Tell us more (optional)"
     },
+    "followUp": {
+      "writeToUs": "Write to us",
+      "replyToMyEmail": "Reply to my email",
+      "question": {
+        "too_complex": "Which part felt too complex?",
+        "missing_feature": "What were you missing?",
+        "found_alternative": "What are you using instead?",
+        "not_useful": "What didn't work for you?",
+        "privacy_concern": "What worried you?",
+        "other": ""
+      },
+      "options": {
+        "too_complex": {
+          "adding_transactions": "Adding transactions",
+          "budgets": "Budgets",
+          "goals": "Goals",
+          "initial_setup": "Initial setup",
+          "understanding_screens": "Understanding the screens",
+          "other": "Something else"
+        },
+        "missing_feature": {
+          "bank_sync": "Automatic bank sync",
+          "reports": "Reports",
+          "investments": "Investments",
+          "multiple_currencies": "Multiple currencies",
+          "other": "Something else"
+        },
+        "found_alternative": {
+          "bank_app": "My bank's app",
+          "spreadsheet": "A spreadsheet",
+          "other_budget_app": "Another budgeting app",
+          "other": "Something else"
+        },
+        "not_useful": {
+          "too_much_manual_work": "Too much manual work",
+          "no_need_for_budgeting": "I don't need budgeting",
+          "did_not_see_value": "Didn't see the value",
+          "other": "Something else"
+        },
+        "privacy_concern": {
+          "data_storage": "How my data is stored",
+          "who_sees_data": "Who can see my data",
+          "analytics_tracking": "Usage tracking",
+          "other": "Something else"
+        }
+      },
+      "helpCard": {
+        "too_complex": "Tell us what confused you and we'll reply personally.",
+        "missing_feature": "Tell us what's missing and we'll look into it.",
+        "found_alternative": "Tell us what it does better, we'd love to learn from it.",
+        "not_useful": "Tell us what would have made Lyra useful for you.",
+        "privacy_concern": "Tell us what worried you and we'll answer honestly.",
+        "just_testing": "Tell us how it went.",
+        "other": "Tell us more, we read every message."
+      }
+    },
     "deleting": {
       "title": "Deleting your account...",
       "phases": {

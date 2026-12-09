@@ -24,6 +24,62 @@
       },
       "commentPlaceholder": "ספר לנו עוד (אופציונלי)"
     },
+    "followUp": {
+      "writeToUs": "כתוב לנו",
+      "replyToMyEmail": "חזרו אליי במייל",
+      "question": {
+        "too_complex": "איזה חלק הרגיש מורכב מדי?",
+        "missing_feature": "מה חסר לך?",
+        "found_alternative": "במה אתה משתמש במקום?",
+        "not_useful": "מה לא עבד בשבילך?",
+        "privacy_concern": "מה הדאיג אותך?",
+        "other": ""
+      },
+      "options": {
+        "too_complex": {
+          "adding_transactions": "הוספת עסקאות",
+          "budgets": "תקציבים",
+          "goals": "יעדים",
+          "initial_setup": "ההגדרה הראשונית",
+          "understanding_screens": "הבנת המסכים",
+          "other": "משהו אחר"
+        },
+        "missing_feature": {
+          "bank_sync": "סנכרון בנק אוטומטי",
+          "reports": "דוחות",
+          "investments": "השקעות",
+          "multiple_currencies": "מטבעות מרובים",
+          "other": "משהו אחר"
+        },
+        "found_alternative": {
+          "bank_app": "אפליקציית הבנק שלי",
+          "spreadsheet": "גיליון אלקטרוני",
+          "other_budget_app": "אפליקציית תקציב אחרת",
+          "other": "משהו אחר"
+        },
+        "not_useful": {
+          "too_much_manual_work": "יותר מדי עבודה ידנית",
+          "no_need_for_budgeting": "אין לי צורך בניהול תקציב",
+          "did_not_see_value": "לא ראיתי את הערך",
+          "other": "משהו אחר"
+        },
+        "privacy_concern": {
+          "data_storage": "איך המידע שלי נשמר",
+          "who_sees_data": "מי יכול לראות את המידע שלי",
+          "analytics_tracking": "מעקב אחר שימוש",
+          "other": "משהו אחר"
+        }
+      },
+      "helpCard": {
+        "too_complex": "ספרו לנו מה בלבל אתכם ונחזור אליכם אישית.",
+        "missing_feature": "ספרו לנו מה חסר ונבדוק את זה.",
+        "found_alternative": "ספרו לנו במה זה טוב יותר, נשמח ללמוד.",
+        "not_useful": "ספרו לנו מה היה הופך את Lyra לשימושית עבורכם.",
+        "privacy_concern": "ספרו לנו מה הדאיג אתכם ונענה בכנות.",
+        "just_testing": "ספרו לנו איך היה.",
+        "other": "ספרו לנו עוד, אנחנו קוראים כל הודעה."
+      }
+    },
     "deleting": {
       "title": "מוחקים את החשבון שלך...",
       "phases": {
