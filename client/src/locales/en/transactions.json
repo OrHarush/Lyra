@@ -349,7 +349,9 @@
       "loadError": "We couldn't load the file",
       "retry": "Retry",
       "previous": "Previous file",
-      "next": "Next file"
+      "next": "Next file",
+      "firstPageOnly": "Showing the first page. Download to see the whole file.",
+      "pdfUnavailable": "Couldn't show a preview of this PDF. Download it to open it."
     },
     "errors": {
       "unsupportedType": "This file type isn't supported. You can attach a PDF or an image (JPG, PNG, WebP, HEIC).",
