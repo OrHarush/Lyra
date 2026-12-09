@@ -3,7 +3,6 @@ import {
   Chip,
   DialogActions,
   DialogContent,
-  TextField,
   Typography,
   useTheme,
 } from '@mui/material';
@@ -17,18 +16,14 @@ import { DELETION_REASONS, DeletionReason } from './types';
 
 interface FeedbackStepProps {
   reason: DeletionReason | null;
-  comment: string;
   onReasonChange: (next: DeletionReason | null) => void;
-  onCommentChange: (next: string) => void;
   onCancel: () => void;
   onNext: () => void;
 }
 
 const FeedbackStep = ({
   reason,
-  comment,
   onReasonChange,
-  onCommentChange,
   onCancel,
   onNext,
 }: FeedbackStepProps) => {
@@ -60,22 +55,6 @@ const FeedbackStep = ({
                 />
               ))}
             </Row>
-            <TextField
-              fullWidth
-              multiline
-              minRows={5}
-              variant="filled"
-              value={comment}
-              placeholder={t('deleteDialog.feedback.commentPlaceholder')}
-              onChange={e => onCommentChange(e.target.value)}
-              slotProps={{ htmlInput: { maxLength: 500 } }}
-              sx={{
-                '& .MuiInputBase-root': {
-                  height: 'auto',
-                  alignItems: 'flex-start',
-                },
-              }}
-            />
           </Column>
         </Column>
       </DialogContent>

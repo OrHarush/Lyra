@@ -45,7 +45,9 @@ import { getActiveWorkspaceIdOrThrow } from './workspaceService';
 
 export interface DeletionFeedbackInput {
   reason?: DeletionReason | null;
+  subReasons?: string[];
   comment?: string | null;
+  wantsReply?: boolean;
   locale: 'he' | 'en';
 }
 
@@ -148,7 +150,9 @@ const buildDeletionSnapshot = (
 
   return {
     reason: feedback?.reason ?? null,
+    subReasons: feedback?.subReasons ?? [],
     comment: trimmedComment ? trimmedComment : null,
+    wantsReply: feedback?.wantsReply ?? false,
     transactionCount,
     daysSinceSignup,
     hadCompletedOnboarding: !!user.hasCompletedOnboarding,
@@ -181,7 +185,9 @@ const notifyDeletionAlert = (user: IUser, snapshot: Partial<IDeletionFeedback> |
       userEmail: user.email,
       userName: user.name,
       reason: snapshot?.reason ?? null,
+      subReasons: snapshot?.subReasons ?? [],
       comment: snapshot?.comment ?? null,
+      wantsReply: snapshot?.wantsReply ?? false,
       transactionCount: snapshot?.transactionCount ?? 0,
       daysSinceSignup: snapshot?.daysSinceSignup ?? 0,
       hadCompletedOnboarding: snapshot?.hadCompletedOnboarding ?? false,

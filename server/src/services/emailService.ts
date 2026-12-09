@@ -20,7 +20,9 @@ interface DeletionAlertPayload {
   userEmail: string;
   userName: string;
   reason: string | null;
+  subReasons: string[];
   comment: string | null;
+  wantsReply: boolean;
   transactionCount: number;
   daysSinceSignup: number;
   hadCompletedOnboarding: boolean;
@@ -38,7 +40,9 @@ export const sendDeletionAlert = async (
 
 User:        ${payload.userName} <${payload.userEmail}>
 Reason:      ${payload.reason ?? 'not selected'}
+Details:     ${payload.subReasons.join(', ') || 'none'}
 Comment:     ${payload.comment ?? 'none'}
+Wants reply: ${payload.wantsReply ? 'YES - reply to the email above' : 'no'}
 
 Transactions:      ${payload.transactionCount}
 Days since signup: ${payload.daysSinceSignup}

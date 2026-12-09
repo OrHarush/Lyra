@@ -3,11 +3,17 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import LyraDialog, { BaseDialogProps } from '@/components/dialogs/LyraDialog';
+import { useAuth } from '@/providers/AuthProvider';
 
 import ConfirmStep from './ConfirmStep';
 import DeletingStep from './DeletingStep';
 import FeedbackStep from './FeedbackStep';
-import { DeletionFeedbackPayload, DeletionReason, DeletionStep } from './types';
+import FollowUpStep from './FollowUpStep';
+import {
+  DeletionFeedbackPayload,
+  DeletionReason,
+  DeletionStep,
+} from './types';
 
 export type { DeletionFeedbackPayload, DeletionReason } from './types';
 export { DELETION_REASONS } from './types';
@@ -30,7 +36,10 @@ const UserDeletionDialog = ({
   const { t, i18n } = useTranslation('user');
   const [step, setStep] = useState<DeletionStep>('feedback');
   const [reason, setReason] = useState<DeletionReason | null>(null);
+  const [subReasons, setSubReasons] = useState<string[]>([]);
   const [comment, setComment] = useState('');
+  const [wantsReply, setWantsReply] = useState(false);
+  const { user } = useAuth();
 
   const locale: 'he' | 'en' = i18n.language.startsWith('he') ? 'he' : 'en';
 
@@ -40,10 +49,24 @@ const UserDeletionDialog = ({
     }
   }, [isDeletionError, step]);
 
+  const shouldAskFollowUp =
+    !!user?.hasCompletedOnboarding && reason !== null && reason !== 'just_testing';
+
+  const resetAnswers = () => {
+    setSubReasons([]);
+    setComment('');
+    setWantsReply(false);
+  };
+
+  const changeReason = (next: DeletionReason | null) => {
+    setReason(next);
+    setSubReasons([]);
+  };
+
   const resetAndClose = () => {
     setStep('feedback');
     setReason(null);
-    setComment('');
+    resetAnswers();
     closeDialog();
   };
 
@@ -55,7 +78,7 @@ const UserDeletionDialog = ({
     const trimmedComment = comment.trim();
     const finalComment = trimmedComment ? trimmedComment : null;
 
-    onConfirm({ reason, comment: finalComment, locale });
+    onConfirm({ reason, subReasons, comment: finalComment, wantsReply, locale });
   };
 
   return (
@@ -78,15 +101,29 @@ const UserDeletionDialog = ({
       {step === 'feedback' && (
         <FeedbackStep
           reason={reason}
-          comment={comment}
-          onReasonChange={setReason}
-          onCommentChange={setComment}
+          onReasonChange={changeReason}
           onCancel={resetAndClose}
+          onNext={() => setStep(shouldAskFollowUp ? 'followUp' : 'confirm')}
+        />
+      )}
+      {step === 'followUp' && reason && (
+        <FollowUpStep
+          reason={reason}
+          subReasons={subReasons}
+          comment={comment}
+          wantsReply={wantsReply}
+          onSubReasonsChange={setSubReasons}
+          onCommentChange={setComment}
+          onWantsReplyChange={setWantsReply}
+          onBack={() => setStep('feedback')}
           onNext={() => setStep('confirm')}
         />
       )}
       {step === 'confirm' && (
-        <ConfirmStep onBack={() => setStep('feedback')} onConfirm={startDeletion} />
+        <ConfirmStep
+          onBack={() => setStep(shouldAskFollowUp ? 'followUp' : 'feedback')}
+          onConfirm={startDeletion}
+        />
       )}
       {step === 'deleting' && (
         <DeletingStep

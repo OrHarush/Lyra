@@ -33,7 +33,12 @@ export const DeleteUserSchema = z.object({
   feedback: z
     .object({
       reason: z.enum(DELETION_REASONS).nullable().optional(),
+      subReasons: z
+        .array(z.string().regex(/^[a-z_]{1,40}$/))
+        .max(8)
+        .optional(),
       comment: z.string().max(500).trim().nullable().optional(),
+      wantsReply: z.boolean().optional(),
       locale: z.enum(['he', 'en']),
     })
     .optional(),
