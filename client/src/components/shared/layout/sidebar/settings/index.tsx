@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import FeedbackDialog from '@/components/features/feedback/FeedbackDialog';
 import Column from '@/components/shared/layout/containers/Column';
 import ThemeToggle from '@/components/shared/layout/sidebar/settings/ThemeToggle';
-import UserAvatar from '@/components/shared/layout/sidebar/settings/UserAvatar';
+import UserMenu from '@/components/shared/layout/sidebar/settings/UserMenu';
 import { useSidebar } from '@/components/shared/layout/sidebar/SidebarContext';
 import LanguageSelect from '@/components/shared/ui/LanguageSelect';
 import { useOpen } from '@/hooks/common/useOpen';
@@ -22,7 +22,7 @@ const Settings = () => {
         <Column padding={1} alignItems="center" spacing={1} paddingBottom={2}>
           <ThemeToggle />
           <LanguageSelect menuDirection="up" />
-          <UserAvatar />
+          <UserMenu />
         </Column>
         {isFeedbackDialogOpen && (
           <FeedbackDialog isOpen={isFeedbackDialogOpen} closeDialog={closeFeedbackDialog} />
@@ -52,7 +52,7 @@ const Settings = () => {
         </Column>
         <Divider sx={{ mt: '4px' }} />
         <Column padding={2} spacing={2}>
-          <UserAvatar />
+          <UserMenu />
           <LegalLinks />
         </Column>
       </Column>

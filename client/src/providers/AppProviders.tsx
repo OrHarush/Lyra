@@ -12,6 +12,7 @@ import { ReactNode } from 'react';
 import i18n from '@/i18n';
 import { AppThemeProvider } from '@/providers/AppThemeProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
+import MyUILabelsProvider from '@/providers/MyUILabelsProvider';
 import { queryClient } from '@/queryClient';
 
 import { SnackbarProvider } from './SnackbarProvider';
@@ -36,7 +37,9 @@ const AppProviders = ({ children }: AppProvidersProps) => (
           }
         >
           <AppThemeProvider>
-            <SnackbarProvider>{children}</SnackbarProvider>
+            <MyUILabelsProvider>
+              <SnackbarProvider>{children}</SnackbarProvider>
+            </MyUILabelsProvider>
             <ReactQueryDevtools initialIsOpen={false} />
           </AppThemeProvider>
         </LocalizationProvider>
