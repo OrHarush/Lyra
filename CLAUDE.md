@@ -51,6 +51,29 @@ openChipMenu, closeChipMenu, toggleSidebar, submitBudgetForm
 ```
 
 ---
+## MyUI (shared component library)
+
+`@orharush/myui` is our private component library (web MUI + React Native), extracted from Lyra.
+- Local repo: `C:\Users\orhar\Desktop\Projects\MyUI` · GitHub: `oreydelman/MyUI` (use the oreydelman account)
+- Install form: `"@orharush/myui": "github:oreydelman/MyUI#vX.Y.Z"`. Installed in `client/`; the version there is the source of truth.
+- Imports: root `@orharush/myui`, or subpaths `/layout`, `/inputs`, `/ui`, `/dialogs`, `/hooks`. `/theme`, `/shell`, `/date`, `/motion` need extra peers.
+- **Before building any UI, read `MyUI/COMPONENTS.md`** ("what to use when").
+
+Rules:
+1. **No migration sweep.** Don't replace existing Lyra components; existing screens stay as they are. (`UploadDropzone` → `FileDropZone` is a good later swap, not now.)
+2. **New UI uses MyUI wherever a component fits**, even if the look isn't exactly what was imagined. Only build a Lyra-only component when MyUI has nothing suitable, and add a one-line comment saying why it isn't MyUI.
+3. **Never restyle or wrap a MyUI component inside Lyra.** If it needs a different look or behavior: stop, flag it (name the component and the change), then change MyUI:
+   - Follow `MyUI/CLAUDE.md` (usually both web and native).
+   - Update the story, tests and `COMPONENTS.md`.
+   - Run `npm run check`.
+   - Release per the MyUI README (bump version, tag `vX.Y.Z`, push).
+   - Bump the version Lyra installs. npm can keep the old git commit on a bump, so check `package-lock.json` shows the new version; if not, uninstall and reinstall.
+4. **Generic component in Lyra that MyUI lacks** → propose adding it to MyUI instead of keeping it in Lyra.
+5. **Every existing component replaced with a MyUI one needs before + after screenshots** shown to the user so they can verify the swap. Take the "before" prior to editing, and the "after" in the same state (theme, language, viewport, open/closed). Run the app as described under "Secrets & Local Dev". If a screenshot can't be taken, say so; don't call the swap verified.
+
+Where a rule below (`Row`/`Column`, `TextInput`, `CurrencyText`, `LyraDialog`) overlaps with a MyUI component, MyUI wins for new code; the rules below still describe existing Lyra code.
+
+---
 ## UI / Layout Rules
 - Use `Row` and `Column` (MUI Stack wrappers) for layout — not `Box`, `div`, or `Stack` directly. They must include children.
 - Never use `vh`/`vw` for font sizes — use `rem` or `%`.
